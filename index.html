@@ -73,7 +73,8 @@ article .type{font-size:12px;font-weight:650;margin-bottom:8px;color:#526175}
 <div class="controls"><div class="filters"></div><div>
 <select id="group" aria-label="Project category"></select>
 <select id="sort" aria-label="Sort projects">
-<option value="group">By category · Picks first</option>
+<option value="rank" hidden>Top 50 · Ranked</option>
+<option value="group" selected>By category · Picks first</option>
 <option value="updated">Last updated · Newest first</option>
 <option value="updatedOld">Last updated · Oldest first</option>
 <option value="added">First upload · Newest first</option>
@@ -82,7 +83,7 @@ article .type{font-size:12px;font-weight:650;margin-bottom:8px;color:#526175}
 </select></div></div>
 <div class="highlights" aria-label="Highlights"></div>
 <details><summary>How picks and dates work</summary>
-<p>Top games highlight distinctive gameplay, graphics picks showcase visual design, and top apps offer unusual or useful features. These are editorial picks based on project descriptions and documentation. Select a badge above to filter, then select it again to clear.</p>
+<p>The Top 50 games favor distinctive gameplay and recent 3D releases, graphics picks showcase visual design, and top apps offer unusual or useful features. Rankings are editorial choices based on project descriptions and documentation. Opening a Top 50 list sorts by rank. Change the sort to compare dates or narrow the list with search. Select a badge above to filter, then select it again to clear.</p>
 <p>First upload uses the earliest recorded commit to the project’s main HTML file, which may differ from the public launch. When unavailable, the date is labeled “First commit” for the earliest repository commit or “Repo created” for the repository creation date. Updated uses the last GitHub push, including changes to documentation. Dates use your local time.</p>
 <p>New marks projects added in the past 30 days. Recently updated marks older projects with a push in the past 14 days. Date sorts compare all matching projects across categories.</p>
 </details></nav>
@@ -840,99 +841,117 @@ const firstCommits = {
   "apk-builder": "2026-01-24T11:39:38Z",
   "aether-session": "2026-09-12T10:40:00Z"
 };
-const picks = {
-  "Dropzone-Paintball-Royale": [
-    "game",
-    "A single elimination buys another drop, so even a risky landing can pay off."
-  ],
-  "Log-Jam": [
-    "game",
-    "Every log you add changes how your raft handles the next waterfall."
-  ],
-  "Junkyard-Titan": [
-    "game",
-    "The fun is watching a tiny buggy grow into a machine that can take on entire structures."
-  ],
-  "Bighead": [
-    "game",
-    "Switching between sprinting and floating turns each gap into a timing puzzle."
-  ],
-  "Battle-Links-Game": [
-    "game",
-    "A well-timed hit can spoil a rival’s swing just as the club comes down."
-  ],
-  "Magnet-Mayhem": [
-    "game",
-    "A swinging load of scrap makes even a simple turn a balancing act."
-  ],
-  "Strike-Court": [
-    "game",
-    "You have to think like a bowler while defending your pins like a tennis player."
-  ],
-  "Elastic-Overdrive": [
-    "game",
-    "Two elastic lines let you turn a canyon wall into a slingshot."
-  ],
-  "Wavebreaker-Game": [
-    "visual",
-    "Look down the barrel for curling water, reflected sky and spray breaking off the lip."
-  ],
-  "Grandma-Prix": [
-    "visual",
-    "Try Showcase for close-ups of the riders and their animated performances."
-  ],
-  "Bumper-Cars-Simulator": [
-    "visual",
-    "The driver’s seat puts you at eye level with the fairground lights and arena reflections."
-  ],
-  "Keep-Climbing": [
-    "visual",
-    "Take the teal route for sweeping views as the streets shrink beneath you."
-  ],
-  "Red-Rocks-Amphitheater": [
-    "visual",
-    "Compare the scale of the sandstone formations from the stage and the top rows."
-  ],
-  "Liquid-Metal-Show": [
-    "visual",
-    "Moving reflections reveal each fold as the metal stretches and flows."
-  ],
-  "MURMURATION": [
-    "visual",
-    "Hundreds of small turns read as one shifting silhouette across the sky."
-  ],
-  "Game-Maker": [
-    "app",
-    "Go from a written idea to a playable project you can keep editing."
-  ],
-  "MegaTTS-Voice-Cloning": [
-    "app",
-    "Try a custom recording in the live converter and hear it respond as you speak."
-  ],
-  "Image-Geolocator": [
-    "app",
-    "Compare several guesses for the same street scene and see where the models agree."
-  ],
-  "Audio-To-Sheetmusic": [
-    "app",
-    "Explore a recording as both a musical score and a stage of separate instruments."
-  ],
-  "MP4-Video-Subtitle-Generator": [
-    "app",
-    "A single workflow produces both a video cut and a timed subtitle file."
-  ],
-  "Gaze-Tracker": [
-    "app",
-    "Compare models on the same footage to see where their gaze predictions diverge."
-  ],
-  "clipforge-local-studio": [
-    "app",
-    "Start with a long recording and jump directly to suggested highlights for editing."
-  ],
-  "Vector-Drive-Simulator": [
-    "app",
-    "Put driving models in simulated traffic and compare their reactions to the same obstacle."
-  ]
+// Editorial lists. Each row contains a collection, its rank and a reason.
+const rankings = {
+  "Dropzone-Paintball-Royale": ["game",1,"A single elimination buys another drop, so even a risky landing can pay off."],
+  "Wavebreaker-Game": ["game",2,"Look down the barrel for curling water, reflected sky and spray breaking off the lip."],
+  "Log-Jam": ["game",3,"Every log you add changes how your raft handles the next waterfall."],
+  "Grandma-Prix": ["game",4,"Try Showcase for close-ups of the riders and their animated performances."],
+  "Junkyard-Titan": ["game",5,"The fun is watching a tiny buggy grow into a machine that can take on entire structures."],
+  "Keep-Climbing": ["game",6,"Take the teal route for sweeping views as the streets shrink beneath you."],
+  "Elastic-Overdrive": ["game",7,"Two elastic lines let you turn a canyon wall into a slingshot."],
+  "Bighead": ["game",8,"Switching between sprinting and floating turns each gap into a timing puzzle."],
+  "Snowball-Effect": ["game",9,"A snowball that starts smaller than your hand changes how you read the entire mountainside as it grows."],
+  "Magnet-Mayhem": ["game",10,"A swinging load of scrap makes even a simple turn a balancing act."],
+  "Chroma-Axis-Racing-Game": ["game",11,"The music shapes the road itself. Listen for the rhythm before the next turn."],
+  "Bumper-Mass": ["game",12,"A glancing hit near the edge can do more than a full-speed charge through the middle."],
+  "Bumper-Cars-Simulator": ["game",13,"The driver’s seat puts you at eye level with the fairground lights and arena reflections."],
+  "Battle-Links-Game": ["game",14,"A well-timed hit can spoil a rival’s swing just as the club comes down."],
+  "Apex-Vortex-3D": ["game",15,"The best moment comes when you have to stop the truck just as the storm closes in."],
+  "Wind-Rider": ["game",16,"The fastest route can be a zigzag if it keeps the sail full."],
+  "Aqueduct-Game": ["game",17,"Watch the tank after a turn. The water keeps moving even when the truck straightens out."],
+  "Cannonball-Express": ["game",18,"Try the same canyon with a lower launch angle and see how far steering alone can take you."],
+  "Out-of-Balance": ["game",19,"A stack that looks stable at rest can topple on the first bend. Packing is half the challenge."],
+  "Strike-Court": ["game",20,"You have to think like a bowler while defending your pins like a tennis player."],
+  "Skyline-Relay-Motion": ["game",21,"Switching from keyboard controls to real jumps and ducks changes the whole rooftop run."],
+  "Alpine-Motion-Snowboarding": ["game",22,"Leaning into turns makes stringing together a clean downhill run especially satisfying."],
+  "Free-3D-Asset-Game": ["game",23,"Leave the car behind and retrace a familiar drive on foot to find new ways through the city."],
+  "Emberline-Firefighting-Game": ["game",24,"The rescue route matters as much as fighting the fire when survivors have to follow you out."],
+  "Ravenline-Recovery-Truck-Game": ["game",25,"Choosing a good angle for the tow can save more time than applying extra power."],
+  "Voxel-Destruction": ["game",26,"Build a machine, test it against a structure and watch where the design gives way."],
+  "Apex-Wreckage": ["game",27,"Try the same arena in a nimble interceptor and a heavy juggernaut to see how the tactics change."],
+  "Demolition-Overload-": ["game",28,"Take out a key support and see how much of the demolition gravity can finish for you."],
+  "Metro-Destruction-Game": ["game",29,"The street stays busy as emergency crews arrive, making the aftermath part of the challenge."],
+  "Bayou-Ripper-Game": ["game",30,"Swamp channels give you little room to correct a bad approach at speed."],
+  "Bolf-Billiards-Golf": ["game",31,"Bank shots turn the edges of the course into shortcuts to the cup."],
+  "Riverworks-3D-Bridge-Engineering": ["game",32,"Inspect your bridge from underneath to see exactly how the supports connect to the span."],
+  "Diggers-Game": ["game",33,"The ground itself records your progress as a flat worksite becomes a network of cuts and ramps."],
+  "Crane-Operator-Game": ["game",34,"Switching to the overhead view helps separate sideways drift from the swing of the load."],
+  "Iron-Hawse-Tugboat-Game": ["game",35,"The trick is knowing when to ease off and let the vessel’s momentum finish a maneuver."],
+  "Space-Exploration-Game": ["game",36,"A distant planet becomes a planning problem when you have to budget fuel for the trip."],
+  "Hometown-Life": ["game",37,"Follow a concertgoer home and see how one evening connects different parts of Willow Creek."],
+  "Air-Racing-Worlds": ["game",38,"You can set up a turn from above or below, opening up lines you could never take in a car."],
+  "Pocket-Overdrive-Game": ["game",39,"The tiny cars make familiar bedroom objects feel like landmarks on a full-size circuit."],
+  "Abyssal-Forge": ["game",40,"The timed hunt and endless descent reward very different choices of diving craft."],
+  "Hide-In-Plain-Sight": ["game",41,"Play both sides to discover which hiding spots look convincing from a seeker’s viewpoint."],
+  "Frisbee-Hockey-Game": ["game",42,"A throw into open space can turn defense into a scoring chance in seconds."],
+  "Baseketball-Game": ["game",43,"A single shot changes a baseball-style inning, giving each trip to the basket a different purpose."],
+  "Frolf-Game": ["game",44,"The interesting decision is often where to leave the disc for your next throw."],
+  "Orbital-Frontier": ["game",45,"Flight decisions carry over into the colony you’re trying to grow."],
+  "Last-Crossing-Survival-Game": ["game",46,"Every extra stop for supplies means a longer trip back with what you’ve already found."],
+  "Madmax-Iron-Convoy-Game": ["game",47,"Protecting the whole convoy gives you a reason to look behind you as often as ahead."],
+  "Echoes-of-the-Last-Signal-Game": ["game",48,"Following the signal gives even a detour through unfamiliar territory a clear purpose."],
+  "Lawn-Mowing-Game": ["game",49,"A thin strip of missed grass can make you rethink the path you take across a whole lawn."],
+  "Oil-Tycoon-Game": ["game",50,"Each new drilling decision competes with improving the wells you already have."],
+  "Game-Maker": ["app",1,"Go from a written idea to a playable project you can keep editing."],
+  "MegaTTS-Voice-Cloning": ["app",2,"Try a custom recording in the live converter and hear it respond as you speak."],
+  "Image-Geolocator": ["app",3,"Compare several guesses for the same street scene and see where the models agree."],
+  "Audio-To-Sheetmusic": ["app",4,"Explore a recording as both a musical score and a stage of separate instruments."],
+  "Gaze-Tracker": ["app",5,"Compare models on the same footage to see where their gaze predictions diverge."],
+  "Vector-Drive-Simulator": ["app",6,"Put driving models in simulated traffic and compare their reactions to the same obstacle."],
+  "clipforge-local-studio": ["app",7,"Start with a long recording and jump directly to suggested highlights for editing."],
+  "MP4-Video-Subtitle-Generator": ["app",8,"A single workflow produces both a video cut and a timed subtitle file."],
+  "Vector-Tracking-Models": ["app",9,"Replay a difficult moment in a video to see where a tracking model loses its subject."],
+  "BOB-3D-Studio": ["app",10,"Inspect a model from several angles before deciding which geometry to refine."],
+  "Stopmotion-Studio": ["app",11,"Adjusting just a few frames can give a simple movement a convincing sense of weight."],
+  "Worldcraft-3D-Designer": ["app",12,"Step inside a layout to check whether distances that looked right from above feel believable."],
+  "Custom-3D-Model-Studio": ["app",13,"Rotate a digital character into profile to catch details that a front view hides."],
+  "Imagine-Images": ["app",14,"Try small changes to an image prompt while keeping generation on your own device."],
+  "local-meeting-ai": ["app",15,"A local transcript gives you a way to check meeting notes against the original discussion."],
+  "AI-Coworker": ["app",16,"The approvals view lets you inspect what an AI coworker wants to do before it runs."],
+  "CNC-Pro": ["app",17,"Preview the shape an NC file describes before taking the design to a machine."],
+  "IRL-Voice-Changer": ["app",18,"Compare live microphone effects with model-based conversion using your own voice."],
+  "cutcraft-laser-designer": ["app",19,"Go from an idea for a physical cutout to editable SVG artwork in a browser."],
+  "containercraft-studio": ["app",20,"Test how decks and stairs connect containers before settling on a floor plan."],
+  "VJ-Mixer": ["app",21,"Layer visuals in real time and change the mood of a performance mid-song."],
+  "Band-Lighting-Rig": ["app",22,"See how a different beam angle changes which part of the stage draws your eye."],
+  "MP3-Vocal-Remover": ["app",23,"Hear the instruments tucked underneath the lead vocal in a familiar track."],
+  "Ember-Local-AI": ["app",24,"Pick up an earlier conversation by voice with a companion running in Chrome."],
+  "Local-Voice-Studio": ["app",25,"Turn a short reference recording into a voice you can reuse for new passages."],
+  "whisper-webgpu": ["app",26,"The speech model can turn recordings into searchable text on the device that holds them."],
+  "web2apk": ["app",27,"Take a project built for the browser and package it for an Android device."],
+  "localtalk-fast": ["app",28,"Two people can take turns translating a conversation even without a network connection."],
+  "shortform-studio": ["app",29,"Try different cuts of the same source footage without starting a new project each time."],
+  "local-ai-playground": ["app",30,"Compare model runtimes on your actual hardware before choosing one for a project."],
+  "ez-share": ["app",31,"Move a file directly between devices without setting up a shared cloud folder."],
+  "face-sort-studio": ["app",32,"Review suggested groups visually instead of opening every picture one at a time."],
+  "local-pdf-form-sorter": ["app",33,"Separate scanned pages from fillable forms before deciding how to process a batch of PDFs."],
+  "epub-to-audiobook": ["app",34,"Turn a book you already own into something you can listen to while doing other things."],
+  "face-swap": ["app",35,"Compare a face swap in a still photo with how the same effect holds up in motion."],
+  "studio-cut": ["app",36,"Isolate a subject for a new composition without manually tracing the entire outline."],
+  "local-multi-pip-viewer": ["app",37,"Keep several floating video views visible at once and give the most important one more space."],
+  "feed-desk": ["app",38,"Build a live view of a neighborhood from several camera angles on one screen."],
+  "worldwave-radio": ["app",39,"Jump between radio stations in distant cities to hear what’s playing there right now."],
+  "verse-karaoke": ["app",40,"Bring lyrics, backing music and live vocals together for a group singalong."],
+  "omnigen": ["app",41,"Try one creative idea across text, images and video from a single workspace."],
+  "haven-room": ["app",42,"Hand the host role to another person so a group call can continue when you leave."],
+  "Music-Gen": ["app",43,"Describe a musical idea in words and listen to how the generator interprets it."],
+  "webar-spatial-workspace": ["app",44,"Position digital content in the camera view to judge its scale against your surroundings."],
+  "Tone-Mimic-Audio": ["app",45,"Rebuild a recording at different resolutions to hear the tradeoff between pitch and timing detail."],
+  "AI-Traffic-Counting-Station-M3U8-": ["app",46,"Turn a stream of traffic footage into a changing vehicle count."],
+  "Vision-Sort": ["app",47,"Use a tiny logo or interface detail as the reference for finding matching images."],
+  "html-sandbox": ["app",48,"Check a snippet or a whole HTML file without setting up a development project."],
+  "patchwork-video-wall": ["app",49,"Compare several recordings side by side by arranging them as a single video wall."],
+  "PDF-Mapper": ["app",50,"Turn the layout of a PDF form into a reusable map of its fields."]
+};
+const graphics = {
+  "Wavebreaker-Game": "Look down the barrel for curling water, reflected sky and spray breaking off the lip.",
+  "Grandma-Prix": "Try Showcase for close-ups of the riders and their animated performances.",
+  "Bumper-Cars-Simulator": "The driver’s seat puts you at eye level with the fairground lights and arena reflections.",
+  "Keep-Climbing": "Take the teal route for sweeping views as the streets shrink beneath you.",
+  "Red-Rocks-Amphitheater": "Compare the scale of the sandstone formations from the stage and the top rows.",
+  "Liquid-Metal-Show": "Moving reflections reveal each fold as the metal stretches and flows.",
+  "MURMURATION": "Hundreds of small turns read as one shifting silhouette across the sky."
 };
 const $ = selector => document.querySelector(selector);
 const groups = Object.keys(catalog);
@@ -944,16 +963,20 @@ function entry(repo){
   const group = known?.group || (/\b(game|racing|adventure)\b/.test(clean(name+' '+repo.description)) ? 'Games · New releases' : 'More projects');
   const title = new Map(Object.entries({'AAA--Hins-Zammer-compilation':'Cinematic Music Compilation','MegaTTS-Voice-Cloning':'Resonance Live · MegaTTS Voice Cloning','007-Conversion-Attempt':'007 Facility Explorer','Tobi-Dynavox-Spellchecker':'Tobii Dynavox Spellchecker','wz-musuem-ee':'Warzone Museum Easter Egg'})).get(name) || name.replace(/[-_]+/g,' ').trim().replace(/\b[a-z]/g,c=>c.toUpperCase());
   const copy = known?.copy || repo.description || 'Open '+title+' to explore this newly published project.';
-  const [pick,reason]=Object.hasOwn(picks,name)?picks[name]:[];
+  const [collection,rank,why]=Object.hasOwn(rankings,name)?rankings[name]:[];
+  const graphic=Object.hasOwn(graphics,name)?graphics[name]:'';
+  const pick=collection||(graphic?'visual':'');
+  const reason=why||graphic;
   const traced=Object.hasOwn(uploads,name), first=Object.hasOwn(firstCommits,name);
   const added=Date.parse(traced?uploads[name]:first?firstCommits[name]:repo.created_at);
   const updated=Date.parse(repo.pushed_at);
   const dateLabel=traced?'First upload':first?'First commit':'Repo created';
-  const tags=pick?[pick]:[];
+  const tags=collection?[collection]:[];
+  if(graphic)tags.push('visual');
   const now=Date.now(), day=86400000;
   if(added<=now && now-added<30*day)tags.push('fresh');
   else if(updated<=now && now-updated<14*day && updated>added)tags.push('recent');
-  return {name,title,group,copy,pick,reason,tags,dateLabel,added,updated,search:clean([name,group,copy,reason,repo.description,...(repo.topics||[])].join(' '))};
+  return {name,title,group,copy,pick,rank,reason,tags,dateLabel,added,updated,search:clean([name,group,copy,reason,repo.description,...(repo.topics||[])].join(' '))};
 }
 function el(tag,label){
   const node=document.createElement(tag);
@@ -963,7 +986,7 @@ function el(tag,label){
 const select=$('#group'), order=$('#sort'), query=$('#query'), results=$('#results'), statusLine=$('#status');
 let projects=[],active='All',highlight='';
 const category=g=>g.startsWith('Games')?'Games':/^(Apps|Coding|Design|Music|AI|Voice)/.test(g)?'Apps':'Explore';
-const labels={game:'★ Top games',visual:'✦ Graphics picks',app:'★ Top apps',fresh:'New',recent:'Recently updated'};
+const labels={game:'★ Top 50 games',app:'★ Top 50 apps',visual:'✦ Graphics picks',fresh:'New',recent:'Recently updated'};
 const badges={...labels,game:'★ Top game',visual:'✦ Graphics pick',app:'★ Top app'};
 const formatter=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
 const buttons=['All','Games','Apps','Explore'].map(label=>{
@@ -971,7 +994,7 @@ const buttons=['All','Games','Apps','Explore'].map(label=>{
   button.onclick=()=>{
     active=label;
     select.value='';
-    if(highlight && !projects.some(p=>p.tags.includes(highlight)&&(label==='All'||category(p.group)===label)))highlight='';
+    if(highlight==='game'||highlight==='app'||(highlight && !projects.some(p=>p.tags.includes(highlight)&&(label==='All'||category(p.group)===label))))highlight='';
     render();
   };
   $('.filters').append(button);
@@ -981,8 +1004,13 @@ const chips=Object.entries(labels).map(([key,label])=>{
   const button=el('button',label);
   button.className=key;
   button.onclick=()=>{
+    if(highlight==='game'||highlight==='app'){active='All';select.value=''}
     highlight=highlight===key?'':key;
-    if(highlight){
+    if(highlight==='game'||highlight==='app'){
+      active=highlight==='game'?'Games':'Apps';
+      select.value='';
+      order.value='rank';
+    }else if(highlight){
       if(!projects.some(p=>p.tags.includes(key)&&p.group===select.value))select.value='';
       if(!projects.some(p=>p.tags.includes(key)&&category(p.group)===active))active='All';
     }
@@ -993,8 +1021,11 @@ const chips=Object.entries(labels).map(([key,label])=>{
 });
 function compare(a,b){
   const mode=order.value;
-  if(mode==='group'&&!!a.pick!==!!b.pick)return a.pick?-1:1;
-  if(mode!=='group'&&mode!=='az'){
+  if(mode==='rank'||mode==='group'){
+    const gap=(a.rank|| (a.pick?51:52))-(b.rank|| (b.pick?51:52));
+    if(gap)return gap;
+  }
+  if(mode!=='group'&&mode!=='rank'&&mode!=='az'){
     const field=mode.startsWith('added')?'added':'updated';
     if(Boolean(a[field])!==Boolean(b[field]))return a[field]?-1:1;
     const diff=(a[field]-b[field])*(mode.endsWith('Old')?1:-1);
@@ -1008,7 +1039,7 @@ function makeCard(item){
     const row=el('div');
     row.className='tags';
     for(const key of item.tags){
-      const tag=el('span',badges[key]);
+      const tag=el('span',badges[key]+(key==='game'||key==='app'?' #'+item.rank:''));
       tag.className=key;
       row.append(tag);
     }
@@ -1047,6 +1078,9 @@ function makeCard(item){
   return card;
 }
 function render(){
+  const ranked=highlight==='game'||highlight==='app';
+  order.options[0].hidden=!ranked;
+  if(!ranked&&order.value==='rank')order.value='group';
   const selected=select.value,terms=clean(query.value).split(' ');
   const found=projects.filter(p=>terms.every(t=>p.search.includes(t)));
   const matches=found.filter(p=>!highlight||p.tags.includes(highlight));
@@ -1055,7 +1089,7 @@ function render(){
     button.setAttribute('aria-pressed',key===highlight);
     const available=found.filter(p=>p.tags.includes(key));
     const count=available.filter(inScope).length;
-    button.textContent=labels[key]+' '+(count||available.length);
+    button.textContent=key==='game'||key==='app'?labels[key]:labels[key]+' '+(count||available.length);
     button.title=count?'Filter current selection': 'Show across all categories';
   }
   const byGroup=new Map(groups.map(g=>[g,[]]));
@@ -1070,11 +1104,11 @@ function render(){
   select.value=selected;
   for(const [i,label] of ['All','Games','Apps','Explore'].entries()){
     buttons[i].setAttribute('aria-pressed',label===active);
-    buttons[i].textContent=label+' '+matches.filter(p=>label==='All'||category(p.group)===label).length;
+    buttons[i].textContent=label+' '+(ranked?found:matches).filter(p=>label==='All'||category(p.group)===label).length;
   }
   results.replaceChildren();
   const visible=matches.filter(inScope),total=visible.length;
-  const sections=order.value==='group'?[...byGroup].filter(([,list])=>list.length&&inScope(list[0])):[[order.selectedOptions[0].textContent,visible]];
+  const sections=order.value==='group'?[...byGroup].filter(([,list])=>list.length&&inScope(list[0])):[[order.value==='rank'?labels[highlight].slice(2):order.selectedOptions[0].textContent,visible]];
   for(const [group,list] of sections){
     if(!list.length)continue;
     const section=el('section'),heading=el('div'),h=el('h2',group),top=el('a','Top ↑'),grid=el('div');
