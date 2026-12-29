@@ -36,11 +36,56 @@ h2{border-left:5px solid var(--accent);padding-left:11px}
 section>div>a{font-size:14px;color:#53627a;white-space:nowrap}
 :focus-visible{outline:3px solid #2798db;outline-offset:3px}
 @media(max-width:680px){header .wrap{padding:22px 0}input,select{width:100%}button{padding:7px 10px}h2{font-size:19px}}
+
+nav[hidden]{display:none}
+nav{display:grid;gap:12px}
+.controls,.highlights,.tags,.dates{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls{justify-content:space-between}
+.controls>div{display:flex;gap:8px;flex-wrap:wrap}
+.highlights{border-top:1px solid #dbe0e7;padding-top:14px}
+.highlights button{border-radius:30px;padding:6px 12px;font-size:13px}
+.highlights button[aria-pressed=false]{background:var(--bg);color:var(--ink);border-color:transparent}
+.highlights button:hover{outline:1px solid currentColor}
+.game{--ink:#784407;--bg:#ffedc4}
+.visual{--ink:#6333a4;--bg:#efe6ff}
+.app{--ink:#065e54;--bg:#d1f5e8}
+.fresh{--ink:#124e91;--bg:#deeeff}
+.recent{--ink:#3c5369;--bg:#e3eaf1}
+.tags{margin-bottom:10px}
+.tags span{background:var(--bg);color:var(--ink);font-weight:700;font-size:12px;border-radius:6px;padding:3px 9px}
+article{display:flex;flex-direction:column}
+article.featured{border-top:3px solid var(--ink)}
+article .reason{font-size:14px;color:var(--ink);font-weight:550}
+.dates{margin-top:auto;padding-top:18px;justify-content:space-between;color:#526175;font-size:12px}
+.dates time{display:block;font-size:13px;color:#223858;font-weight:600}
+.dates>div:last-child{text-align:right}
+.dates>div.focus time{color:#174fa3;background:#edf4ff;border-radius:4px;padding:0 4px}
+details{font-size:13px;color:#526175;max-width:820px;margin-bottom:10px}
+summary{cursor:pointer;width:fit-content;font-weight:600}
+details p{margin-top:5px}
+article .type{font-size:12px;font-weight:650;margin-bottom:8px;color:#526175}
+@media(max-width:800px){.controls>div{width:100%}.controls select{flex:1;min-width:180px}.filters button{flex:auto}.highlights{gap:6px}.highlights button{padding:6px 9px}}
 </style>
 <header id="top"><div class="wrap"><div><p>TBENITZ / GITHUB PAGES</p><h1>Tom’s Projects</h1></div>
 <input type="search" id="query" placeholder="Search games, apps and descriptions" aria-label="Search projects"></div></header>
 <main class="wrap">
-<nav aria-label="Filter projects" hidden><div class="filters"></div><select aria-label="Project category"></select></nav>
+<nav aria-label="Filter projects" hidden>
+<div class="controls"><div class="filters"></div><div>
+<select id="group" aria-label="Project category"></select>
+<select id="sort" aria-label="Sort projects">
+<option value="group">By category · Picks first</option>
+<option value="updated">Last updated · Newest first</option>
+<option value="updatedOld">Last updated · Oldest first</option>
+<option value="added">First upload · Newest first</option>
+<option value="addedOld">First upload · Oldest first</option>
+<option value="az">Project name · A–Z</option>
+</select></div></div>
+<div class="highlights" aria-label="Highlights"></div>
+<details><summary>How picks and dates work</summary>
+<p>Top games highlight distinctive gameplay, graphics picks showcase visual design, and top apps offer unusual or useful features. These are editorial picks based on project descriptions and documentation. Select a badge above to filter, then select it again to clear.</p>
+<p>First upload uses the earliest recorded commit to the project’s main HTML file, which may differ from the public launch. When unavailable, the date is labeled “First commit” for the earliest repository commit or “Repo created” for the repository creation date. Updated uses the last GitHub push, including changes to documentation. Dates use your local time.</p>
+<p>New marks projects added in the past 30 days. Recently updated marks older projects with a push in the past 14 days. Date sorts compare all matching projects across categories.</p>
+</details></nav>
 <p id="status" role="status">Loading published projects…</p>
 <div id="results"></div>
 </main>
@@ -436,6 +481,459 @@ const catalog = {
     "Earth-In-Ink": "Read Earth’s history as a sequence of animated chapters. Pause the ambient motion to study an illustration or switch on reduced motion."
   }
 };
+// Historical snapshot. New repositories use their creation date until a first upload is recorded.
+const uploads = {
+  "morph-shooter": "2025-07-17T14:51:22Z",
+  "galaga": "2025-07-17T04:53:05Z",
+  "drug-wars": "2025-07-17T04:57:02Z",
+  "Grapple-Gauntlet": "2025-07-19T07:24:37Z",
+  "City-Swinging": "2025-07-19T07:46:45Z",
+  "Submersible-Sonar": "2025-07-19T09:30:57Z",
+  "aimbot-smoothness": "2025-07-21T15:58:57Z",
+  "Stick-Fighter": "2025-07-21T18:43:59Z",
+  "Time-Heist": "2025-07-25T02:34:57Z",
+  "City-Destroyer": "2025-07-28T06:55:51Z",
+  "Light-Saber-Sim": "2025-07-31T03:25:55Z",
+  "Beat-Blaster-Pro": "2025-07-31T05:21:19Z",
+  "Paper-Pilot": "2025-07-31T03:27:30Z",
+  "The-Ascent": "2025-07-31T07:10:59Z",
+  "Terrain-Roller": "2025-08-05T03:51:30Z",
+  "Palm-Pong-AR-game": "2026-01-26T04:26:02Z",
+  "AR-Face-Mesh-Hot-Dog-Game": "2026-01-26T05:25:56Z",
+  "007-Conversion-Attempt": "2026-11-11T12:15:57Z",
+  "Survival-Game": "2026-07-29T06:16:26Z",
+  "Stranded-Game": "2026-11-11T12:27:57Z",
+  "Apex-Wreckage": "2026-12-16T09:12:44Z",
+  "Voxel-Destruction": "2026-12-11T08:22:29Z",
+  "fosters-sidescroller": "2026-11-27T05:06:22Z",
+  "Demolition-Overload-": "2026-12-16T09:21:43Z",
+  "Apex-Vortex-3D": "2026-12-16T09:58:40Z",
+  "Emberline-Firefighting-Game": "2026-12-16T10:18:15Z",
+  "Abyssal-Forge": "2026-12-16T09:44:52Z",
+  "Echoes-of-the-Last-Signal-Game": "2026-12-16T11:06:36Z",
+  "Metro-Destruction-Game": "2026-12-17T09:16:42Z",
+  "Madmax-Iron-Convoy-Game": "2026-12-17T09:21:26Z",
+  "Last-Crossing-Survival-Game": "2026-12-17T09:54:31Z",
+  "Space-Exploration-Game": "2026-12-29T00:32:55Z",
+  "Free-3D-Asset-Game": "2026-12-21T01:55:44Z",
+  "Echo-Beyond-Sight": "2026-12-27T22:31:36Z",
+  "Skyline-Relay-Motion": "2026-12-28T06:24:41Z",
+  "Keep-Climbing": "2026-12-28T08:28:51Z",
+  "Bighead": "2026-12-28T08:06:30Z",
+  "Escape-Room": "2026-12-27T22:41:56Z",
+  "Flare-Pulse-Game": "2026-12-28T22:37:46Z",
+  "Rebound-Corebreaker-Game": "2026-12-28T22:34:29Z",
+  "Hide-In-Plain-Sight": "2026-12-29T05:42:51Z",
+  "Magnet-Mayhem": "2026-12-29T06:51:34Z",
+  "Snowball-Effect": "2026-12-29T06:52:10Z",
+  "Relay-Zero-Game": "2026-12-29T00:05:17Z",
+  "Junkyard-Titan": "2026-12-29T07:37:44Z",
+  "Elastic-Overdrive": "2026-12-29T07:39:50Z",
+  "Log-Jam": "2026-12-29T07:49:10Z",
+  "Out-of-Balance": "2026-12-29T07:55:59Z",
+  "Bumper-Mass": "2026-12-29T08:02:54Z",
+  "Cannonball-Express": "2026-12-29T08:15:30Z",
+  "Dropzone-Paintball-Royale": "2026-12-29T09:41:51Z",
+  "Basic-Rally-Car": "2025-07-31T06:38:51Z",
+  "Waterworld": "2025-08-05T05:26:56Z",
+  "Boxing-3D": "2025-08-07T07:44:35Z",
+  "Electric-Slot-Cars": "2026-02-14T07:13:52Z",
+  "Air-Racing-Worlds": "2026-12-01T03:44:35Z",
+  "Basic-Drag-Race": "2026-07-27T16:16:33Z",
+  "Street-Kings-Midnight-Run-Game": "2026-12-16T11:46:34Z",
+  "Chroma-Axis-Racing-Game": "2026-12-17T10:54:30Z",
+  "Pocket-Overdrive-Game": "2026-12-17T16:46:59Z",
+  "Wavebreaker-Game": "2026-12-22T09:59:38Z",
+  "Bayou-Ripper-Game": "2026-12-16T10:49:53Z",
+  "Alpine-Motion-Snowboarding": "2026-12-27T22:44:34Z",
+  "Coors-Stadium-Bob": "2026-12-27T01:12:11Z",
+  "Batcar-Playground": "2026-12-27T06:38:33Z",
+  "Baseketball-Game": "2026-12-28T08:48:24Z",
+  "Bolf-Billiards-Golf": "2026-12-28T09:23:25Z",
+  "Frisbee-Hockey-Game": "2026-12-28T14:13:07Z",
+  "Quarter-Mile-At-A-Time": "2026-12-26T13:55:33Z",
+  "Frolf-Game": "2026-12-28T14:16:16Z",
+  "Battle-Links-Game": "2026-12-29T04:46:27Z",
+  "Grandma-Prix": "2026-12-29T06:54:42Z",
+  "Wind-Rider": "2026-12-29T07:58:04Z",
+  "Strike-Court": "2026-12-29T08:20:17Z",
+  "Bumper-Cars-Simulator": "2026-12-29T09:25:23Z",
+  "Tower-Defense": "2025-07-19T06:45:13Z",
+  "Starforge-Builder": "2025-07-19T06:21:57Z",
+  "Lunar-Colony-Simulator": "2025-07-24T06:41:22Z",
+  "Rocket-Tycoon": "2025-07-26T10:36:03Z",
+  "Virtual-Pet": "2025-08-04T05:50:17Z",
+  "Raft-River-Flow": "2025-07-29T05:43:46Z",
+  "Rollercoaster": "2025-08-20T02:59:52Z",
+  "Building-Block-Balancer": "2025-08-20T04:52:02Z",
+  "civilization-in-a-bottle": "2026-09-17T07:52:05Z",
+  "Iron-Hawse-Tugboat-Game": "2026-12-16T10:28:09Z",
+  "Crane-Operator-Game": "2026-12-17T09:33:49Z",
+  "Hometown-Life": "2026-12-26T12:22:54Z",
+  "Real-Estate-Tycoon": "2026-12-21T15:28:55Z",
+  "Riverworks-3D-Bridge-Engineering": "2026-12-28T06:02:47Z",
+  "Ravenline-Recovery-Truck-Game": "2026-12-28T06:54:54Z",
+  "Lawn-Mowing-Game": "2026-12-28T08:51:48Z",
+  "Orbital-Frontier": "2026-12-28T22:31:15Z",
+  "Skydock-Dispatch-Game": "2026-12-29T00:08:30Z",
+  "Empire-Of-The-Grid-Game": "2026-12-28T22:32:36Z",
+  "Space-Junk-Salvager": "2026-12-29T00:17:39Z",
+  "Tideline-Magnetic-Movers": "2026-12-29T00:20:22Z",
+  "Oil-Tycoon-Game": "2026-12-29T02:55:17Z",
+  "Diggers-Game": "2026-12-29T03:08:57Z",
+  "Trivia-Game": "2025-07-21T04:02:47Z",
+  "Aqueduct-Game": "2026-12-29T08:14:50Z",
+  "NetBreach": "2025-07-23T05:23:00Z",
+  "Tic-Tac-Toe": "2025-07-23T05:40:19Z",
+  "Memory-Matrix": "2025-07-23T05:15:08Z",
+  "Mystery-Escape-Room": "2025-07-23T06:16:34Z",
+  "Snake-Game": "2025-07-23T06:49:22Z",
+  "Hangman": "2025-07-23T06:43:31Z",
+  "Portal-Nexus": "2025-07-24T09:06:03Z",
+  "Number-Guesser": "2025-07-23T07:20:16Z",
+  "Light-Bender-Game": "2025-07-29T23:39:20Z",
+  "Tic-Tac-Tesseract": "2025-07-31T06:58:21Z",
+  "Sorry-Board-Game": "2025-08-17T02:41:38Z",
+  "Battleship": "2025-08-16T06:45:22Z",
+  "Minesweeper": "2025-08-20T03:13:28Z",
+  "Rubiks-Cube": "2025-08-20T04:37:58Z",
+  "Life-Board-Game": "2025-08-17T02:40:58Z",
+  "Traffic-Jam": "2025-08-21T00:59:16Z",
+  "Lock-Combo-Game": "2025-08-21T01:38:59Z",
+  "sunny-playhouse": "2026-09-12T06:13:43Z",
+  "parlor": "2026-09-24T06:21:22Z",
+  "mime-party": "2026-10-02T06:57:19Z",
+  "machine-that-hates-you": "2026-10-02T07:37:00Z",
+  "SketchParty": "2026-10-27T07:20:37Z",
+  "callout-bingo": "2026-10-29T02:50:15Z",
+  "secret-mission-cards": "2026-10-29T02:52:32Z",
+  "alliance-builder": "2026-10-29T02:54:17Z",
+  "we-in-here-being-nice": "2026-10-29T08:42:24Z",
+  "impostor-live": "2026-10-29T08:44:24Z",
+  "Resonance-Puzzle": "2026-12-28T17:10:47Z",
+  "Odd-Duck-Game": "2026-12-29T04:52:23Z",
+  "martingale-calc": "2025-06-25T09:25:52Z",
+  "Sevens-Fortune-Dice": "2025-07-24T01:52:39Z",
+  "blackjack-counting-trainer": "2025-07-18T09:12:30Z",
+  "Ship-Captain-Crew-Dice-Game": "2025-07-24T04:30:48Z",
+  "Superspin-Slots": "2025-08-15T07:00:12Z",
+  "Fruit-Spin-Slots": "2025-08-15T06:58:47Z",
+  "Sevens-Out-Dice": "2025-07-24T03:19:35Z",
+  "Super-Scatter-Slots": "2025-08-15T07:13:54Z",
+  "Roulette-Strategy-Lab": "2025-08-16T03:23:46Z",
+  "Mega-Scatter-Slots": "2025-08-16T01:13:27Z",
+  "flip-7": "2026-12-18T05:17:29Z",
+  "tomodoro": "2022-07-12T17:26:38Z",
+  "Typing-Speed-Test": "2025-07-24T02:52:25Z",
+  "Local-Password-Manager": "2025-07-28T04:15:18Z",
+  "BMI-Weightloss-Estimator": "2025-07-23T06:31:48Z",
+  "Copy-Paste-Notes": "2025-07-28T04:22:09Z",
+  "Productivity-OS": "2025-08-09T14:56:35Z",
+  "Clock-Retro-Flip": "2025-08-16T03:54:22Z",
+  "Resume-Builder": "2025-08-18T06:42:47Z",
+  "PDF-Prefill": "2026-07-27T16:03:31Z",
+  "OmniNote": "2026-05-27T01:46:49Z",
+  "denver-direct": "2026-09-12T05:42:18Z",
+  "Task-Reminder": "2025-08-19T04:36:23Z",
+  "localtalk-fast": "2026-09-14T08:41:29Z",
+  "Password-Entropy": "2025-08-11T06:25:45Z",
+  "local-meeting-ai": "2026-09-17T00:42:40Z",
+  "PDF-Mapper": "2026-07-27T18:03:02Z",
+  "ez-share": "2026-10-19T20:58:24Z",
+  "local-pdf-form-sorter": "2026-10-02T09:18:30Z",
+  "DreamWorld-Bedtime-Stories": "2026-11-11T12:56:48Z",
+  "Recipe-Blueprint": "2026-11-05T06:59:43Z",
+  "Auto-Business-Actions": "2026-11-27T07:43:55Z",
+  "CipherDrop": "2026-12-27T22:27:25Z",
+  "GoogleCalendar4Mom": "2026-12-12T13:15:02Z",
+  "Background-Reel": "2025-07-23T06:24:23Z",
+  "multitwitch": "2025-07-06T04:56:24Z",
+  "Offline-MP3-Player": "2025-08-19T05:51:53Z",
+  "twitch-chat-recorder": "2025-07-18T00:36:04Z",
+  "Multi-Video-Viewer": "2025-08-19T06:47:43Z",
+  "Map-Rotation-OBS": "2026-07-18T04:30:53Z",
+  "debrid-link-test": "2026-06-08T06:20:18Z",
+  "Photo-Frame-App": "2025-08-19T06:18:32Z",
+  "feed-desk": "2026-09-12T05:11:17Z",
+  "lumen-tv": "2026-09-12T05:34:44Z",
+  "worldwave-radio": "2026-09-12T07:28:54Z",
+  "patchwork-video-wall": "2026-09-12T07:30:03Z",
+  "ClearRoom": "2026-09-17T00:55:52Z",
+  "haven-room": "2026-09-17T01:49:51Z",
+  "stillroom": "2026-10-02T07:51:08Z",
+  "local-multi-pip-viewer": "2026-10-11T06:34:17Z",
+  "mosaiccast-tv-local": "2026-10-18T09:46:35Z",
+  "android-tv-auto-launcher": "2026-10-26T07:36:55Z",
+  "ez-tab-share": "2026-10-19T05:55:39Z",
+  "webrtc-sound-radar": "2026-10-26T23:29:33Z",
+  "signal-social": "2026-10-29T08:44:04Z",
+  "fire-watch": "2025-07-17T14:35:48Z",
+  "ar-stance-detection": "2026-01-25T08:46:21Z",
+  "mosaiccast-phone-remote": "2026-10-18T09:32:59Z",
+  "ar-vision": "2025-08-03T04:43:00Z",
+  "Automatic-Image-Captions": "2026-01-25T09:52:22Z",
+  "Multi-Hand-Gesture-Recognition": "2026-01-26T04:10:02Z",
+  "AR-Emoji-Face-Swapper": "2026-01-26T07:30:01Z",
+  "Facial-Mesh": "2026-01-26T04:01:26Z",
+  "AI-Visual-Creation-Studio": "2026-01-26T07:35:45Z",
+  "AI-Self-Reflection": "2026-01-26T08:25:22Z",
+  "AI-Traffic-Counting-Station-M3U8-": "2026-01-27T03:08:08Z",
+  "Vision-Sort": "2026-02-07T12:36:27Z",
+  "OCR-Doc-Recognition": "2026-02-07T12:40:17Z",
+  "Segment-Anything": "2026-02-09T05:57:27Z",
+  "Segment-Video": "2026-02-10T10:22:36Z",
+  "TS-Agentic": "2026-02-17T00:27:10Z",
+  "Facial-Recognition-Biometric-Tool": "2026-02-12T04:01:58Z",
+  "omnigen": "2026-09-12T06:24:57Z",
+  "local-ai-playground": "2026-09-08T08:18:34Z",
+  "haven-chat": "2026-09-16T07:40:47Z",
+  "Gaze-Tracker": "2026-09-17T02:34:39Z",
+  "face-swap": "2026-10-02T08:07:27Z",
+  "nanodreamer-grid": "2026-11-02T08:42:20Z",
+  "face-sort-studio": "2026-11-02T17:16:54Z",
+  "AI-Coworker": "2026-11-27T07:46:25Z",
+  "Ember-Local-AI": "2026-12-12T06:58:34Z",
+  "Imagine-Images": "2026-12-03T06:05:14Z",
+  "Fake-Lie-Detector": "2026-12-17T09:46:23Z",
+  "Vector-Tracking-Models": "2026-12-27T22:47:27Z",
+  "Image-Geolocator": "2026-12-28T06:08:28Z",
+  "Vector-Drive-Simulator": "2026-12-27T22:29:23Z",
+  "Verity-AI": "2026-12-28T15:31:26Z",
+  "whisper-webgpu": "2026-02-17T01:47:19Z",
+  "epub-to-audiobook": "2025-11-29T10:04:51Z",
+  "TTS-Supertonic-WebGPU": "2026-02-15T15:37:24Z",
+  "ClinicalTrials-Advanced-Search": "2026-03-03T20:55:43Z",
+  "Webgazer-Example": "2026-03-01T07:46:50Z",
+  "Clinical-Trials-Gov-Advanced-Search": "2026-03-08T03:19:07Z",
+  "ALS-Communicator": "2026-02-28T10:14:01Z",
+  "pALS-Global-Food-Resource": "2026-03-08T06:38:46Z",
+  "Supertone-API-Test": "2026-06-01T04:49:33Z",
+  "Local-Voice-Studio": "2026-09-14T04:41:01Z",
+  "Deepseek-Supertonic-Communicator": "2026-05-22T15:16:09Z",
+  "supertonic3-voice-studio": "2026-11-01T10:15:01Z",
+  "Dad-Voice-Clone-example": "2026-09-17T08:22:59Z",
+  "supertonic3gpt-clone": "2026-11-01T10:34:16Z",
+  "A-Portable-Voice-Clone-Exe": "2026-11-06T04:51:09Z",
+  "IRL-Voice-Changer": "2026-11-06T09:27:22Z",
+  "Tobi-Dynavox-Spellchecker": "2026-11-19T03:58:05Z",
+  "Resonance-Voice-Studio": "2026-12-27T00:27:41Z",
+  "MegaTTS-Voice-Cloning": "2026-12-29T01:00:01Z",
+  "Tone-Mimic-Audio": "2026-12-23T08:24:23Z",
+  "Piano": "2025-07-23T07:11:09Z",
+  "Music-Gen": "2026-03-17T05:14:54Z",
+  "AAA--Hins-Zammer-compilation": "2026-03-19T02:14:12Z",
+  "NanoMusic": "2026-07-06T03:50:38Z",
+  "midi-music": "2026-07-09T04:15:01Z",
+  "AI-Note-Highway": "2026-07-09T04:19:41Z",
+  "verse-karaoke": "2026-10-02T08:08:02Z",
+  "white-noise-generator": "2026-09-12T08:13:55Z",
+  "MP3-Vocal-Remover": "2026-11-06T10:38:22Z",
+  "Audio-To-Sheetmusic": "2026-12-28T15:46:14Z",
+  "Meme-Generator": "2025-07-22T09:37:17Z",
+  "Pixel-Art": "2025-07-23T06:52:52Z",
+  "Text-Animator": "2025-08-05T04:25:35Z",
+  "DeepWater-Text-Mask": "2025-08-16T04:18:01Z",
+  "Voronoi-Mosaic-Creator": "2025-08-16T03:36:53Z",
+  "Photo-Glitcher": "2025-08-16T04:28:25Z",
+  "Image-Liquifier": "2025-07-29T06:54:39Z",
+  "Neon-Sign-Emulator": "2025-08-16T04:48:18Z",
+  "Low-Poly-Triangulator": "2025-08-16T04:53:20Z",
+  "Video2ASCII": "2025-08-16T05:22:21Z",
+  "Animorph": "2025-08-19T00:21:49Z",
+  "webar-spatial-workspace": "2026-09-12T06:44:39Z",
+  "image-with-tagline": "2026-07-28T03:10:24Z",
+  "containercraft-studio": "2026-09-12T11:10:53Z",
+  "studio-cut": "2026-09-12T12:06:44Z",
+  "cutcraft-laser-designer": "2026-09-12T20:23:30Z",
+  "shortform-studio": "2026-11-02T17:47:59Z",
+  "CNC-Pro": "2026-11-09T08:41:43Z",
+  "Worldcraft-3D-Designer": "2026-12-27T22:37:15Z",
+  "Custom-3D-Model-Studio": "2026-12-27T01:20:23Z",
+  "Stopmotion-Studio": "2026-12-27T23:04:39Z",
+  "VJ-Mixer": "2026-12-28T05:56:39Z",
+  "Band-Lighting-Rig": "2026-12-27T22:39:11Z",
+  "MP4-Video-Subtitle-Generator": "2026-12-28T06:32:45Z",
+  "Regex-Selector": "2025-08-06T03:23:32Z",
+  "HTML-Editor": "2025-08-19T01:37:19Z",
+  "BOB-3D-Studio": "2026-12-28T05:59:05Z",
+  "Util-Dashboard": "2026-02-17T08:30:43Z",
+  "Deepseek-Unlimited-Coding": "2026-07-14T05:03:01Z",
+  "static-browser-game-generator": "2026-09-12T11:05:02Z",
+  "forge-coding-agent": "2026-09-12T12:28:45Z",
+  "html-sandbox": "2026-10-27T01:59:07Z",
+  "web2apk": "2026-09-14T04:37:58Z",
+  "Game-Maker": "2026-12-17T18:19:11Z",
+  "solar-system-sim": "2025-07-18T03:46:46Z",
+  "blackhole-collision": "2025-07-18T03:41:45Z",
+  "Galaxy-Collision": "2025-07-19T10:14:44Z",
+  "Solar-System-Asteroid-Viewer": "2025-07-23T05:03:37Z",
+  "solar-lunar-tidal-impact": "2025-07-18T06:29:43Z",
+  "Conways-Game-of-Life": "2025-07-29T06:11:11Z",
+  "Light-Ray-Tracer": "2025-07-29T07:13:28Z",
+  "Tornado-Visualizer-3D": "2025-07-31T04:10:47Z",
+  "Ecosim-Interactive": "2025-08-04T05:45:38Z",
+  "Infinite-Sandbox": "2026-02-13T05:35:53Z",
+  "Chaotic-Weather-Patterns": "2025-08-04T05:44:08Z",
+  "Brain-Scans": "2026-12-20T12:32:51Z",
+  "Aerolab-Wind-Tunnel": "2026-12-28T15:27:21Z",
+  "Circuit-Playground": "2026-12-27T22:33:52Z",
+  "Virtual-Wind-Tunnel": "2026-12-28T05:50:23Z",
+  "Lux-Light-Explorer": "2026-12-29T00:11:15Z",
+  "Object-Cross-Sections-3D-V8-engine": "2026-12-29T00:24:32Z",
+  "Digital-Wonders-Museum": "2026-12-22T08:27:51Z",
+  "Sonic-Space-Exploration": "2026-12-11T08:17:18Z",
+  "Car-Show": "2026-12-26T09:51:00Z",
+  "Taxi-Ride": "2026-12-26T04:40:34Z",
+  "entropy-world": "2026-12-27T08:26:26Z",
+  "Red-Rocks-Amphitheater": "2026-12-28T07:41:48Z",
+  "Ocean-Without-End": "2026-12-28T04:37:44Z",
+  "Twin-Towers-2000": "2026-12-28T07:51:24Z",
+  "White-House-And-National-Mall": "2026-12-28T08:05:54Z",
+  "Water-Drops": "2025-07-26T10:37:22Z",
+  "Infinite-Exhibition": "2026-12-28T17:09:08Z",
+  "Flow-Field-Visualizer": "2025-07-28T05:31:06Z",
+  "Interactive-Kaleidoscope": "2025-07-28T05:57:38Z",
+  "Blob-Art": "2025-07-28T05:14:53Z",
+  "String-Art-Simulator": "2025-07-28T06:06:59Z",
+  "3D-Audio-Visualizer": "2025-07-29T05:20:11Z",
+  "Matrix-Glitch-Cascade": "2025-07-28T06:35:00Z",
+  "Maze-Generator": "2025-07-29T06:07:43Z",
+  "Nebula-Visualizer": "2025-07-29T06:39:53Z",
+  "Warp-Drive-Simulator": "2025-07-29T06:57:58Z",
+  "Snowflakes": "2025-08-05T00:40:38Z",
+  "Flickering-Flame": "2025-08-05T00:34:04Z",
+  "Simple-Running-Man": "2025-08-07T04:27:08Z",
+  "Electric-Pig-Visualizer": "2026-07-10T01:36:59Z",
+  "lumen": "2026-10-28T06:43:47Z",
+  "Prism-Visualizer": "2026-12-11T07:11:53Z",
+  "Liquid-Metal-Show": "2026-12-26T09:51:02Z",
+  "City-That-Builds-Itself": "2026-12-26T11:50:23Z",
+  "MURMURATION": "2026-12-26T11:12:50Z",
+  "Aurelia-Jelly": "2026-12-26T12:04:20Z",
+  "warzone-specialist-combo": "2025-07-18T00:30:31Z",
+  "world-countries": "2025-07-18T09:50:52Z",
+  "sports-stats": "2025-07-18T05:53:23Z",
+  "worldwide-brewery-directory": "2025-07-18T10:19:18Z",
+  "Wildlife-Migration-Tracker": "2025-07-19T10:34:45Z",
+  "Recipe-Search": "2025-07-20T06:22:03Z",
+  "Free-Games": "2025-07-21T03:59:42Z",
+  "historical-earthquake-data": "2025-07-18T11:30:21Z",
+  "Colorado-Weather-Hub": "2025-07-22T04:00:15Z",
+  "Crypto-Top-100": "2025-07-22T07:57:48Z",
+  "SpaceX-Data-Dashboard": "2025-07-22T08:09:19Z",
+  "MTG-Card-Index": "2025-07-22T08:43:18Z",
+  "Book-Information": "2025-07-22T04:18:25Z",
+  "wz-musuem-ee": "2025-12-14T09:49:38Z",
+  "Meteorite-Landings": "2025-07-27T00:09:22Z",
+  "WZ-EE-Guides": "2026-01-24T12:46:38Z",
+  "chronoline": "2026-10-27T07:22:42Z",
+  "History-of-War": "2026-11-10T09:57:17Z",
+  "bitcoin-risk-sentinel": "2026-11-02T07:46:53Z",
+  "World-Pulse": "2026-12-28T05:33:33Z",
+  "Earth-In-Ink": "2026-12-28T22:35:54Z"
+};
+const firstCommits = {
+  "Tobi-Dynavox-Transcript-Monitor-AI-Link": "2026-11-18T21:15:38Z",
+  "clipforge-local-studio": "2026-11-02T17:17:36Z",
+  "Orbital-Strike": "2025-07-19T04:13:59Z",
+  "LiveScribe-Exe": "2026-11-18T18:22:49Z",
+  "apk-builder": "2026-01-24T11:39:38Z",
+  "aether-session": "2026-09-12T10:40:00Z"
+};
+const picks = {
+  "Dropzone-Paintball-Royale": [
+    "game",
+    "A single elimination buys another drop, so even a risky landing can pay off."
+  ],
+  "Log-Jam": [
+    "game",
+    "Every log you add changes how your raft handles the next waterfall."
+  ],
+  "Junkyard-Titan": [
+    "game",
+    "The fun is watching a tiny buggy grow into a machine that can take on entire structures."
+  ],
+  "Bighead": [
+    "game",
+    "Switching between sprinting and floating turns each gap into a timing puzzle."
+  ],
+  "Battle-Links-Game": [
+    "game",
+    "A well-timed hit can spoil a rival’s swing just as the club comes down."
+  ],
+  "Magnet-Mayhem": [
+    "game",
+    "A swinging load of scrap makes even a simple turn a balancing act."
+  ],
+  "Strike-Court": [
+    "game",
+    "You have to think like a bowler while defending your pins like a tennis player."
+  ],
+  "Elastic-Overdrive": [
+    "game",
+    "Two elastic lines let you turn a canyon wall into a slingshot."
+  ],
+  "Wavebreaker-Game": [
+    "visual",
+    "Look down the barrel for curling water, reflected sky and spray breaking off the lip."
+  ],
+  "Grandma-Prix": [
+    "visual",
+    "Try Showcase for close-ups of the riders and their animated performances."
+  ],
+  "Bumper-Cars-Simulator": [
+    "visual",
+    "The driver’s seat puts you at eye level with the fairground lights and arena reflections."
+  ],
+  "Keep-Climbing": [
+    "visual",
+    "Take the teal route for sweeping views as the streets shrink beneath you."
+  ],
+  "Red-Rocks-Amphitheater": [
+    "visual",
+    "Compare the scale of the sandstone formations from the stage and the top rows."
+  ],
+  "Liquid-Metal-Show": [
+    "visual",
+    "Moving reflections reveal each fold as the metal stretches and flows."
+  ],
+  "MURMURATION": [
+    "visual",
+    "Hundreds of small turns read as one shifting silhouette across the sky."
+  ],
+  "Game-Maker": [
+    "app",
+    "Go from a written idea to a playable project you can keep editing."
+  ],
+  "MegaTTS-Voice-Cloning": [
+    "app",
+    "Try a custom recording in the live converter and hear it respond as you speak."
+  ],
+  "Image-Geolocator": [
+    "app",
+    "Compare several guesses for the same street scene and see where the models agree."
+  ],
+  "Audio-To-Sheetmusic": [
+    "app",
+    "Explore a recording as both a musical score and a stage of separate instruments."
+  ],
+  "MP4-Video-Subtitle-Generator": [
+    "app",
+    "A single workflow produces both a video cut and a timed subtitle file."
+  ],
+  "Gaze-Tracker": [
+    "app",
+    "Compare models on the same footage to see where their gaze predictions diverge."
+  ],
+  "clipforge-local-studio": [
+    "app",
+    "Start with a long recording and jump directly to suggested highlights for editing."
+  ],
+  "Vector-Drive-Simulator": [
+    "app",
+    "Put driving models in simulated traffic and compare their reactions to the same obstacle."
+  ]
+};
 const $ = selector => document.querySelector(selector);
 const groups = Object.keys(catalog);
 const lookup = new Map(groups.flatMap(group => Object.entries(catalog[group]).map(([name,copy]) => [name.toLowerCase(),{group,copy}])));
@@ -446,31 +944,125 @@ function entry(repo){
   const group = known?.group || (/\b(game|racing|adventure)\b/.test(clean(name+' '+repo.description)) ? 'Games · New releases' : 'More projects');
   const title = new Map(Object.entries({'AAA--Hins-Zammer-compilation':'Cinematic Music Compilation','MegaTTS-Voice-Cloning':'Resonance Live · MegaTTS Voice Cloning','007-Conversion-Attempt':'007 Facility Explorer','Tobi-Dynavox-Spellchecker':'Tobii Dynavox Spellchecker','wz-musuem-ee':'Warzone Museum Easter Egg'})).get(name) || name.replace(/[-_]+/g,' ').trim().replace(/\b[a-z]/g,c=>c.toUpperCase());
   const copy = known?.copy || repo.description || 'Open '+title+' to explore this newly published project.';
-  return {name,title,group,copy,search:clean([name,group,copy,repo.description,...(repo.topics||[])].join(' '))};
+  const [pick,reason]=Object.hasOwn(picks,name)?picks[name]:[];
+  const traced=Object.hasOwn(uploads,name), first=Object.hasOwn(firstCommits,name);
+  const added=Date.parse(traced?uploads[name]:first?firstCommits[name]:repo.created_at);
+  const updated=Date.parse(repo.pushed_at);
+  const dateLabel=traced?'First upload':first?'First commit':'Repo created';
+  const tags=pick?[pick]:[];
+  const now=Date.now(), day=86400000;
+  if(added<=now && now-added<30*day)tags.push('fresh');
+  else if(updated<=now && now-updated<14*day && updated>added)tags.push('recent');
+  return {name,title,group,copy,pick,reason,tags,dateLabel,added,updated,search:clean([name,group,copy,reason,repo.description,...(repo.topics||[])].join(' '))};
 }
 function el(tag,label){
   const node=document.createElement(tag);
   if(label!==undefined) node.textContent=label;
   return node;
 }
-const select=$('select'), query=$('#query'), results=$('#results'), statusLine=$('#status');
-let projects=[],active='All';
+const select=$('#group'), order=$('#sort'), query=$('#query'), results=$('#results'), statusLine=$('#status');
+let projects=[],active='All',highlight='';
 const category=g=>g.startsWith('Games')?'Games':/^(Apps|Coding|Design|Music|AI|Voice)/.test(g)?'Apps':'Explore';
+const labels={game:'★ Top games',visual:'✦ Graphics picks',app:'★ Top apps',fresh:'New',recent:'Recently updated'};
+const badges={...labels,game:'★ Top game',visual:'✦ Graphics pick',app:'★ Top app'};
+const formatter=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
 const buttons=['All','Games','Apps','Explore'].map(label=>{
   const button=el('button',label);
-  button.onclick=()=>{active=label;select.value='';render()};
+  button.onclick=()=>{
+    active=label;
+    select.value='';
+    if(highlight && !projects.some(p=>p.tags.includes(highlight)&&(label==='All'||category(p.group)===label)))highlight='';
+    render();
+  };
   $('.filters').append(button);
   return button;
 });
+const chips=Object.entries(labels).map(([key,label])=>{
+  const button=el('button',label);
+  button.className=key;
+  button.onclick=()=>{
+    highlight=highlight===key?'':key;
+    if(highlight){
+      if(!projects.some(p=>p.tags.includes(key)&&p.group===select.value))select.value='';
+      if(!projects.some(p=>p.tags.includes(key)&&category(p.group)===active))active='All';
+    }
+    render();
+  };
+  $('.highlights').append(button);
+  return [key,button];
+});
+function compare(a,b){
+  const mode=order.value;
+  if(mode==='group'&&!!a.pick!==!!b.pick)return a.pick?-1:1;
+  if(mode!=='group'&&mode!=='az'){
+    const field=mode.startsWith('added')?'added':'updated';
+    if(Boolean(a[field])!==Boolean(b[field]))return a[field]?-1:1;
+    const diff=(a[field]-b[field])*(mode.endsWith('Old')?1:-1);
+    if(diff)return diff;
+  }
+  return a.title.localeCompare(b.title,'en',{numeric:true});
+}
+function makeCard(item){
+  const card=el('article'),link=el('a',item.title),title=el('h3');
+  if(item.tags.length){
+    const row=el('div');
+    row.className='tags';
+    for(const key of item.tags){
+      const tag=el('span',badges[key]);
+      tag.className=key;
+      row.append(tag);
+    }
+    card.append(row);
+  }
+  if(order.value!=='group'){
+    const type=el('div',item.group);
+    type.className='type';
+    card.append(type);
+  }
+  link.href='https://tbenitz.github.io/'+encodeURIComponent(item.name)+'/';
+  link.target='_blank';
+  link.rel='noopener';
+  title.append(link);
+  card.append(title,el('p',item.copy));
+  if(item.pick){
+    card.className='featured '+item.pick;
+    const reason=el('p',item.reason);
+    reason.className='reason';
+    card.append(reason);
+  }
+  const dates=el('div');
+  dates.className='dates';
+  for(const [field,label] of [['added',item.dateLabel],['updated','Updated']]){
+    const value=item[field],box=el('div',label);
+    if(order.value.startsWith(field))box.className='focus';
+    if(value){
+      const time=el('time',formatter.format(value));
+      time.dateTime=new Date(value).toISOString();
+      time.title=new Date(value).toLocaleString();
+      box.append(time);
+    }else box.append(el('div','Unknown'));
+    dates.append(box);
+  }
+  card.append(dates);
+  return card;
+}
 function render(){
-  const terms=clean(query.value).split(' ');
-  const matches=projects.filter(p=>terms.every(t=>p.search.includes(t)));
+  const selected=select.value,terms=clean(query.value).split(' ');
+  const found=projects.filter(p=>terms.every(t=>p.search.includes(t)));
+  const matches=found.filter(p=>!highlight||p.tags.includes(highlight));
+  const inScope=p=>selected?p.group===selected:active==='All'||active===category(p.group);
+  for(const [key,button] of chips){
+    button.setAttribute('aria-pressed',key===highlight);
+    const available=found.filter(p=>p.tags.includes(key));
+    const count=available.filter(inScope).length;
+    button.textContent=labels[key]+' '+(count||available.length);
+    button.title=count?'Filter current selection': 'Show across all categories';
+  }
   const byGroup=new Map(groups.map(g=>[g,[]]));
   for(const p of matches){
-    if(!byGroup.has(p.group)) byGroup.set(p.group,[]);
+    if(!byGroup.has(p.group))byGroup.set(p.group,[]);
     byGroup.get(p.group).push(p);
   }
-  const selected=select.value;
   select.replaceChildren(new Option('All categories',''));
   for(const [group,list] of byGroup){
     if((list.length||group===selected)&&(active==='All'||category(group)===active))select.add(new Option(group+' ('+list.length+')',group));
@@ -481,37 +1073,29 @@ function render(){
     buttons[i].textContent=label+' '+matches.filter(p=>label==='All'||category(p.group)===label).length;
   }
   results.replaceChildren();
-  let total=0;
-  for(const [group,list] of byGroup){
-    if(!list.length||(selected?group!==selected:active!=='All'&&active!==category(group)))continue;
-    total+=list.length;
-    const section=el('section'), heading=el('div'), h=el('h2',group), top=el('a','Top ↑'),grid=el('div');
+  const visible=matches.filter(inScope),total=visible.length;
+  const sections=order.value==='group'?[...byGroup].filter(([,list])=>list.length&&inScope(list[0])):[[order.selectedOptions[0].textContent,visible]];
+  for(const [group,list] of sections){
+    if(!list.length)continue;
+    const section=el('section'),heading=el('div'),h=el('h2',group),top=el('a','Top ↑'),grid=el('div');
     section.style.setProperty('--accent',({Games:'#5a50c5',Apps:'#087860',Explore:'#12669b'})[category(group)]);
     h.append(el('small',list.length));
     top.href='#top';
     heading.append(h,top);
     grid.className='grid';
-    for(const item of list){
-      const card=el('article'),link=el('a',item.title),title=el('h3');
-      link.href='https://tbenitz.github.io/'+encodeURIComponent(item.name)+'/';
-      link.target='_blank';
-      link.rel='noopener';
-      title.append(link);
-      card.append(title,el('p',item.copy));
-      grid.append(card);
-    }
+    for(const item of list.sort(compare))grid.append(makeCard(item));
     section.append(heading,grid);
     results.append(section);
   }
   statusLine.textContent=projects.length===0?'No published projects found.':total?total+' of '+projects.length+' published projects':'No matching projects. Try another search or category.';
-  if(total<projects.length||query.value||selected||active!=='All'){
+  if(query.value||selected||active!=='All'||highlight){
     const reset=el('button','Clear filters');
-    reset.onclick=()=>{query.value='';active='All';select.value='';render();query.focus()};
+    reset.onclick=()=>{query.value='';active='All';highlight='';select.value='';render();query.focus()};
     statusLine.append('  ',reset);
   }
 }
 query.oninput=()=>{if(projects.length)render()};
-select.onchange=render;
+select.onchange=order.onchange=render;
 async function load(){
   $('nav').style.display='none';
   statusLine.textContent='Loading published projects…';
