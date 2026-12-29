@@ -1,171 +1,542 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Index of Tom's Published GitHub Pages Repositories</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
-            color: #333;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-        h1 {
-            color: #4a4a4a;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-            margin-bottom: 30px;
-            animation: fadeInDown 1s ease-out;
-        }
-        #buttons {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            max-width: 1200px;
-            width: 100%;
-        }
-        .repo-container {
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            padding: 20px;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            animation: fadeInUp 0.5s ease-out forwards;
-            opacity: 0;
-        }
-        .repo-container:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-        }
-        .repo-button {
-            display: block;
-            text-align: center;
-            padding: 12px;
-            background: linear-gradient(135deg, #007bff, #0056b3);
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: background 0.3s ease;
-            margin-bottom: 10px;
-        }
-        .repo-button:hover {
-            background: linear-gradient(135deg, #0056b3, #007bff);
-        }
-        .repo-description {
-            margin: 0;
-            color: #666;
-            font-size: 0.9em;
-        }
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .repo-container:nth-child(1) { animation-delay: 0.1s; }
-        .repo-container:nth-child(2) { animation-delay: 0.2s; }
-        .repo-container:nth-child(3) { animation-delay: 0.3s; }
-        /* Add more as needed, or use JavaScript to set delays dynamically */
-    </style>
-</head>
-<body>
-    <h1>Tom's Active Published GitHub Pages Repositories</h1>
-    <div id="buttons"></div>
-    <script>
-        console.log('Starting to fetch repositories...');
-
-        async function fetchAllRepos(url) {
-            let allRepos = [];
-            let nextUrl = url;
-
-            while (nextUrl) {
-                const response = await fetch(nextUrl, {
-                    headers: { 'Accept': 'application/vnd.github.v3+json' }
-                });
-
-                if (!response.ok) {
-                    throw new Error('Failed to fetch repositories: ' + response.status);
-                }
-
-                const repos = await response.json();
-                allRepos = allRepos.concat(repos);
-
-                // Check for the 'Link' header to find the next page
-                const linkHeader = response.headers.get('Link');
-                nextUrl = null; // Assume no next page unless found
-
-                if (linkHeader) {
-                    const links = linkHeader.split(', ').map(link => {
-                        const parts = link.split(';');
-                        return {
-                            url: parts[0].replace(/<(.*)>/, '$1').trim(),
-                            rel: parts[1].replace(/rel="(.*)"/, '$1').trim()
-                        };
-                    });
-                    const nextLink = links.find(link => link.rel === 'next');
-                    if (nextLink) {
-                        nextUrl = nextLink.url;
-                    }
-                }
-            }
-            return allRepos;
-        }
-
-        (async () => {
-            try {
-                const initialUrl = 'https://api.github.com/users/tbenitz/repos?per_page=100'; // Increased per_page to reduce requests
-                const repos = await fetchAllRepos(initialUrl);
-
-                console.log('Total repositories found (before filtering): ' + repos.length);
-
-                const filteredRepos = repos.filter(repo =>
-                    !repo.private &&
-                    !repo.archived &&
-                    !repo.fork &&
-                    repo.name !== 'tbenitz.github.io' &&
-                    repo.name !== 'active-repos' &&
-                    repo.has_pages
-                );
-
-                console.log('Filtered active public repositories with Pages: ' + filteredRepos.length);
-
-                const container = document.getElementById('buttons');
-                if (filteredRepos.length === 0) {
-                    container.textContent = 'No active published repositories found.';
-                } else {
-                    filteredRepos.forEach(repo => {
-                        console.log('Adding entry for: ' + repo.name);
-                        const repoDiv = document.createElement('div');
-                        repoDiv.className = 'repo-container';
-
-                        const link = document.createElement('a');
-                        link.textContent = repo.name;
-                        link.href = `https://tbenitz.github.io/${repo.name}`;
-                        link.target = '_blank';
-                        link.className = 'repo-button';
-                        repoDiv.appendChild(link);
-
-                        const desc = document.createElement('p');
-                        desc.textContent = repo.description || 'No description provided.';
-                        desc.className = 'repo-description';
-                        repoDiv.appendChild(desc);
-
-                        container.appendChild(repoDiv);
-                    });
-                }
-            } catch (error) {
-                console.error('Overall error:', error);
-                document.getElementById('buttons').textContent = 'Error loading repositories. Check console for details.';
-            }
-        })();
-    </script>
-</body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tom’s Projects · Games, apps & experiments</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f9;color:#192335;font:16px/1.55 system-ui,sans-serif}
+header{background:#142039;color:white}
+.wrap{width:min(1240px,92%);margin:auto}
+header .wrap,section>div:first-child,nav,.filters{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .wrap{padding:32px 0;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.055em;line-height:1.2}
+header p{color:#94e5d3;font:bold 12px monospace;letter-spacing:.15em;margin-bottom:8px}
+input,button,select{font:inherit;color:inherit;border:1px solid #cdd4de;border-radius:9px;padding:9px 14px;background:white;max-width:100%}
+input{width:min(420px,100%);color:#192335;padding:14px 18px}
+button,select{cursor:pointer;font-size:14px;font-weight:600}
+button:hover,select:hover,article:hover{border-color:#647b9c}
+button[aria-pressed=true]{background:#183253;color:white;border-color:#183253}
+nav{padding:16px 0;flex-wrap:wrap}
+.filters{gap:6px;flex-wrap:wrap}
+#status{color:#526175;font-size:14px}
+section{margin:26px 0 44px}
+h2{font-size:23px;letter-spacing:-.035em}
+small{color:#596980;font-size:14px;margin-left:10px;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(335px,100%),1fr));gap:14px;margin-top:14px}
+article{background:white;position:relative;border:1px solid #dbe0e7;border-radius:13px;padding:20px;box-shadow:0 2px 4px #12224205}
+h3{font-size:19px;letter-spacing:-.025em;line-height:1.3;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+article a{display:flex;justify-content:space-between;gap:12px;align-items:start}
+article a:before{position:absolute;content:"";inset:0}
+article a:after{content:"↗";color:var(--accent)}
+article p{margin-top:10px;font-size:15px;color:#465469;overflow-wrap:anywhere}
+h2{border-left:5px solid var(--accent);padding-left:11px}
+section>div>a{font-size:14px;color:#53627a;white-space:nowrap}
+:focus-visible{outline:3px solid #2798db;outline-offset:3px}
+@media(max-width:680px){header .wrap{padding:22px 0}input,select{width:100%}button{padding:7px 10px}h2{font-size:19px}}
+</style>
+<header id="top"><div class="wrap"><div><p>TBENITZ / GITHUB PAGES</p><h1>Tom’s Projects</h1></div>
+<input type="search" id="query" placeholder="Search games, apps and descriptions" aria-label="Search projects"></div></header>
+<main class="wrap">
+<nav aria-label="Filter projects" hidden><div class="filters"></div><select aria-label="Project category"></select></nav>
+<p id="status" role="status">Loading published projects…</p>
+<div id="results"></div>
+</main>
+<script>
+// Each section maps repository names to custom copy. Empty values use the project's GitHub description.
+const catalog = {
+  "Games · Action & adventure": {
+    "galaga": "Pilot a lone fighter against formations of alien ships. Dodge incoming fire and line up shots as enemies break formation.",
+    "drug-wars": "Trade fictional goods between locations in a retro calculator-style economy game. Watch prices and manage your cash as you travel.",
+    "morph-shooter": "Steer through an endless space battle, dodge incoming threats and see how long you can keep your run alive.",
+    "Orbital-Strike": "",
+    "Grapple-Gauntlet": "",
+    "City-Swinging": "",
+    "Submersible-Sonar": "",
+    "aimbot-smoothness": "Move through a 3D practice arena and compare how different aim smoothing settings affect the movement between targets.",
+    "Stick-Fighter": "",
+    "Time-Heist": "",
+    "City-Destroyer": "",
+    "Light-Saber-Sim": "Choose a blade color and swing with the mouse in a 3D duel. Watch both health meters as you move in and out of reach.",
+    "Paper-Pilot": "",
+    "Beat-Blaster-Pro": "",
+    "The-Ascent": "",
+    "Terrain-Roller": "",
+    "Palm-Pong-AR-game": "Move your hands in front of the camera to steer virtual paddles and keep the ball in play in this augmented reality game.",
+    "AR-Face-Mesh-Hot-Dog-Game": "Use your face as the controller in a webcam game that tracks your mouth as you try to catch virtual hot dogs.",
+    "Survival-Game": "Explore the endless 3D world of Veridian Strain and see how long you can survive as you push into unfamiliar terrain.",
+    "007-Conversion-Attempt": "Import locally converted game assets into a Facility viewer for exploring the environment and studying character rigs.",
+    "Stranded-Game": "Explore an AI-assisted space survival game in development. Save your world in the browser or export it to continue later.",
+    "fosters-sidescroller": "Guide a character through a side-scrolling adventure, timing movements and jumps to make it past obstacles along the way.",
+    "Voxel-Destruction": "Break a block-built environment into smaller pieces and watch how the remaining structures respond as you remove their supports.",
+    "Apex-Wreckage": "Pick a demolition derby car, enter a quarry or scrapyard and try to outlast the field in a wrecking gauntlet or endless survival run.",
+    "Demolition-Overload-": "Survey a structure for weak spots and bring it down in a chain reaction. Try career missions or test a collapse in the sandbox.",
+    "Abyssal-Forge": "Launch a recon pod, dreadnought or salvage hauler from the Orpheus. Hunt leviathans on a timed bounty or try an endless descent.",
+    "Apex-Vortex-3D": "Race a storm front, drop a sensor within 350 meters and lock down closer to the vortex. Finish the upload before escaping to the beacon.",
+    "Emberline-Firefighting-Game": "Drop into a wildfire as a smokejumper, gather supplies and lead stranded survivors to the blue helicopter landing zone.",
+    "Echoes-of-the-Last-Signal-Game": "Follow a mysterious signal across a survival RPG frontier. Use mission objectives and route guidance to choose where to investigate next.",
+    "Metro-Destruction-Game": "Take destruction jobs in a city, use vehicles to cause damage and watch emergency services respond as the wreckage spreads.",
+    "Madmax-Iron-Convoy-Game": "Drive with an armored convoy through hostile territory and fight to keep your vehicles moving as threats close in.",
+    "Last-Crossing-Survival-Game": "Scavenge supplies across a connected valley, bring useful finds back to base and prepare for longer trips through the county.",
+    "Space-Exploration-Game": "Take command of a spacecraft in Farshore. Explore planetary destinations and plan how to travel between them with the fuel available.",
+    "Free-3D-Asset-Game": "Explore an open city on foot or by car, take on missions and discover how the streets and buildings connect across the neighborhood.",
+    "Echo-Beyond-Sight": "Follow a journey through sound in a world designed around listening. Use headphones to pick out directional cues as you explore.",
+    "Escape-Room": "Enter the Meridian Research vault in The Obsidian Protocol. Search the room for clues and work through the puzzles blocking your escape.",
+    "Skyline-Relay-Motion": "Run rooftop delivery routes across the harbor. Jump, duck and dodge cross traffic with the keyboard or turn on camera motion controls.",
+    "Bighead": "Sprint off a ledge and inflate your head to float across gaps. Reach the yellow signals in order and make it to helicopter rescue.",
+    "Keep-Climbing": "Climb from ground level toward 10,000 meters using jumps, climbs and mantles. Safety nets along the route give you a chance to recover.",
+    "Rebound-Corebreaker-Game": "Aim for the cores and use rebounds to chain hits together. Clear the remaining targets and try to beat your best round time.",
+    "Flare-Pulse-Game": "Dodge enemies while charging a pulse, then release it to clear space. Charging slows you down, and each cleared wave offers an upgrade.",
+    "Relay-Zero-Game": "Slip through a night shift without being detected. Manage suit charge, use pulses to scout and time each relay interaction to synchronize it.",
+    "Hide-In-Plain-Sight": "Play a 3D round of hide-and-seek as the seeker or hider. Blend into the environment or look for details that give another player away.",
+    "Magnet-Mayhem": "Drive a magnetic salvage truck through an industrial landscape. Attract loose scrap and manage the swinging load as you maneuver.",
+    "Snowball-Effect": "Roll an eight-centimeter snowball downhill from the summit. Gather mass as you descend and see how much you can sweep up along the way.",
+    "Junkyard-Titan": "Start with a little rear-engine buggy and turn it into a scrapyard heavyweight. Use your growing vehicle to take on bigger targets.",
+    "Elastic-Overdrive": "Drive a buggy through Redstone Canyon and attach elastic lines to the landscape. Stretch them to build tension and sling yourself forward.",
+    "Log-Jam": "Start on a pine trunk in an alpine river. Lash logs and drums together for buoyancy and steer your improvised raft through rapids.",
+    "Out-of-Balance": "Stack furniture and machinery on a tiny flatbed and drive it to the finish. Brake gently and take wide turns to keep the tower upright.",
+    "Bumper-Mass": "Boost a lightweight buggy into rival cars in a six-car arena. Aim the impact to push them over the edge without following them out.",
+    "Cannonball-Express": "Launch a gyroscopic capsule across a canyon. Choose a launch angle and steer in flight to stretch your range and line up a landing.",
+    "Dropzone-Paintball-Royale": "Parachute into Alder County, collect paintball gear and stay ahead of the closing haze. Earn another drop by tagging an opponent before elimination."
+  },
+  "Games · Racing & sports": {
+    "Basic-Rally-Car": "",
+    "Waterworld": "Take a motorboat or sailboat out on a procedurally generated sea and explore the open water at your own pace.",
+    "Boxing-3D": "",
+    "Electric-Slot-Cars": "Run miniature electric cars along a fixed track in a motion experiment inspired by tabletop slot racing.",
+    "Basic-Drag-Race": "Launch a Ferrari down a straight 3D drag strip and practice getting up to speed as quickly as possible.",
+    "Air-Racing-Worlds": "Fly through aerial race courses and plan your turns in three dimensions to carry speed from one checkpoint to the next.",
+    "Bayou-Ripper-Game": "Take on bounty hunting jobs in the swamp and navigate tight bayou channels. The project page offers a download for local play in Chrome.",
+    "Street-Kings-Midnight-Run-Game": "Take on nighttime street races, picking a line through city corners and timing bursts of speed along the straights.",
+    "Chroma-Axis-Racing-Game": "Race along a course shaped by music. Follow the rhythm through turns and twisting sections as the track changes around your vehicle.",
+    "Pocket-Overdrive-Game": "Race miniature vehicles on bedroom tracks like Sunbeam Oval. Pick a course and compete for position in a free-for-all.",
+    "Wavebreaker-Game": "Ride a breaking wave, steer into the barrel and use the lip as a launch ramp. Time your landing to keep the ride going.",
+    "Quarter-Mile-At-A-Time": "Practice quarter-mile drag racing. Work on your launch and shift timing to shave time off the run from a standing start.",
+    "Coors-Stadium-Bob": "Explore Denver’s Coors Field in 3D. Use the park map to find your way around the ballpark and see the field from different seats.",
+    "Batcar-Playground": "Take a custom car onto the Nightfall proving grounds. Test acceleration and handling as you explore the driving playground.",
+    "Alpine-Motion-Snowboarding": "Steer a snowboarder with body movements captured by your camera. Build speed on Glacier Ridge and link moves for a higher combo.",
+    "Baseketball-Game": "Shoot baskets under baseball-style scoring rules. Try an exhibition or manage a team and make trades across a dynasty season.",
+    "Bolf-Billiards-Golf": "Play golf with billiards physics. Plan bank shots around hazards and sink the ball in as few strokes as possible on changing layouts.",
+    "Frisbee-Hockey-Game": "Pass and shoot a flying disc in a hockey-style arena. Lead your teammates with throws and look for an open angle on goal.",
+    "Frolf-Game": "Play a round of disc golf by judging each throw’s direction and power. Set up a short final toss into the target basket.",
+    "Battle-Links-Game": "Play golf while rivals try to disrupt your stroke. Time an interruption during an opponent’s swing to throw their shot off course.",
+    "Grandma-Prix": "Join Turbo Betty and the other riders in an eight-way Grand Prix. Visit the garage before racing or watch an exhibition from the sidelines.",
+    "Wind-Rider": "Race a land yacht against computer opponents. Adjust your angle to the wind to gather speed across changing terrain.",
+    "Strike-Court": "Strike a ball past a defender with a tennis racket and knock down the ten pins behind their baseline. Guard your own pins on the return.",
+    "Bumper-Cars-Simulator": "Pick one of 24 electric bumper cars at a summer fair. Follow the illuminated arrows or steer into traffic for a first-person collision."
+  },
+  "Games · Strategy & simulation": {
+    "Starforge-Builder": "",
+    "Tower-Defense": "",
+    "Lunar-Colony-Simulator": "",
+    "Rocket-Tycoon": "",
+    "Raft-River-Flow": "",
+    "Virtual-Pet": "",
+    "Rollercoaster": "Design a roller coaster track and experiment with how the turns, climbs and drops fit together along the ride.",
+    "Building-Block-Balancer": "",
+    "civilization-in-a-bottle": "",
+    "Iron-Hawse-Tugboat-Game": "Guide a tugboat through tight harbor maneuvers. Plan your approach early to account for the momentum of the vessel you’re moving.",
+    "Crane-Operator-Game": "Operate a crane to lift and place heavy loads. Slow your movements as you approach the target to control the swing of the hook.",
+    "Real-Estate-Tycoon": "Grow a property portfolio by weighing purchase costs against income. Decide when to reinvest earnings in your next acquisition.",
+    "Hometown-Life": "Visit Willow Creek during an outdoor concert. Pick someone in the crowd to see where they work, where they live and where they go next.",
+    "Riverworks-3D-Bridge-Engineering": "Design a bridge across a river, examine the span and its supports in 3D and save snapshots to compare different designs.",
+    "Ravenline-Recovery-Truck-Game": "Drive a recovery truck to stranded vehicles and plan a pull. Position the truck and manage the tow to bring the vehicle back to safety.",
+    "Lawn-Mowing-Game": "Take a push mower onto Clover Lane and plan overlapping passes. The lawn records what you’ve cut so you can track down missed strips.",
+    "Orbital-Frontier": "Pilot a spacecraft and manage colonies in the solar system. Plan flights around your current location and the capital available for expansion.",
+    "Empire-Of-The-Grid-Game": "Start a district with $150,000 and build a property empire. Balance monthly cash flow and debt while keeping an eye on reputation and heat.",
+    "Skydock-Dispatch-Game": "Pick up parcels at intake and route them through a sky dock. Complete the shift’s delivery quota and keep a dispatch streak going.",
+    "Space-Junk-Salvager": "Tow space debris back to a station with a magnetic field. Chain loads for a bonus while protecting your hull and conserving charge.",
+    "Tideline-Magnetic-Movers": "Scan the harbor for tagged cargo, tether a load and adjust your reach. Use precision mode or a charged launch to finish each contract.",
+    "Oil-Tycoon-Game": "Develop an oil operation by choosing where to drill and deciding when to reinvest production revenue in better equipment.",
+    "Diggers-Game": "Choose a vehicle from the Burrow garage and excavate a 3D landscape. Dig into the terrain and reshape the ground around your machine.",
+    "Aqueduct-Game": "Deliver a tank of water along winding mountain roads. Balance speed against the sloshing load to arrive with as much water as possible."
+  },
+  "Games · Puzzles & party": {
+    "Trivia-Game": "",
+    "Memory-Matrix": "",
+    "NetBreach": "",
+    "Tic-Tac-Toe": "Play against the computer on a three-by-three board. Block its next move while setting up a row of your own.",
+    "Mystery-Escape-Room": "",
+    "Hangman": "",
+    "Snake-Game": "",
+    "Number-Guesser": "",
+    "Portal-Nexus": "",
+    "Light-Bender-Game": "Arrange mirrors to steer a light beam around obstacles and into the goal. Trace each reflection to plan your next move.",
+    "Tic-Tac-Tesseract": "",
+    "Battleship": "Hide your fleet on a grid and call out coordinates to find enemy ships. Use hits and misses to narrow the search.",
+    "Life-Board-Game": "Move through life milestones on a virtual board and see how choices and chance events affect your final fortune.",
+    "Sorry-Board-Game": "Race your pawns home while sending opponents back to the start. Decide when to advance and when to block a rival.",
+    "Minesweeper": "",
+    "Rubiks-Cube": "Twist the faces of a virtual puzzle cube and work toward restoring one solid color on each of its six sides.",
+    "Traffic-Jam": "Slide vehicles along their lanes to clear a path for the trapped car. Each move changes which vehicles can move next.",
+    "Lock-Combo-Game": "Try to crack a combination lock by testing possible settings and narrowing down the sequence that opens it.",
+    "sunny-playhouse": "",
+    "parlor": "Play a two-person board game over a peer connection and optionally turn on video to see the other player across the table.",
+    "mime-party": "",
+    "machine-that-hates-you": "Solve a control panel puzzle where exactly one label tells the truth. Work out which switches to flip without trusting the others.",
+    "SketchParty": "Draw clues on a phone while other players race to guess the picture in a shared multiplayer party game.",
+    "callout-bingo": "Run a bingo session with a synthesized voice announcing the calls so the host can follow along with the players.",
+    "secret-mission-cards": "Give players secret objectives to complete during a gathering. Play offline or use DeepSeek to add mission ideas.",
+    "alliance-builder": "Set up private missions for teams and see how players coordinate to complete their assignments during a group event.",
+    "we-in-here-being-nice": "Give genuine compliments while trying to carry out a secret assignment. See if the other players can spot your mission.",
+    "impostor-live": "Share the game board on a TV and give players secret roles on their phones. Advance the round as the group hunts for the impostor.",
+    "Resonance-Puzzle": "Explore the Sunken Conservatory and work through resonance puzzles. Listen for changes in sound as you interact with the environment.",
+    "Odd-Duck-Game": "Join a flock of ducks and investigate suspicious damage to the workbenches. Play against bots or share the keyboard with friends."
+  },
+  "Games · Cards, dice & casino": {
+    "martingale-calc": "Model a sequence of simulated wagers and watch how doubling after losses affects the bankroll needed to keep playing.",
+    "blackjack-counting-trainer": "",
+    "Sevens-Fortune-Dice": "",
+    "Sevens-Out-Dice": "",
+    "Ship-Captain-Crew-Dice-Game": "",
+    "Fruit-Spin-Slots": "",
+    "Superspin-Slots": "",
+    "Super-Scatter-Slots": "",
+    "Mega-Scatter-Slots": "",
+    "Roulette-Strategy-Lab": "",
+    "flip-7": "Play a 3D card game against computer opponents. Check the odds and decide whether to bank your points or risk drawing a duplicate."
+  },
+  "Apps · Everyday tools": {
+    "tomodoro": "",
+    "BMI-Weightloss-Estimator": "",
+    "Typing-Speed-Test": "",
+    "Local-Password-Manager": "",
+    "Copy-Paste-Notes": "",
+    "Productivity-OS": "",
+    "Password-Entropy": "",
+    "Clock-Retro-Flip": "",
+    "Resume-Builder": "Assemble your experience, education and skills into a formatted résumé and review the layout as you write.",
+    "Task-Reminder": "Set a reminder for a task and choose your own MP3 as the alert so you can recognize it by sound.",
+    "OmniNote": "Capture meeting notes and use AI summarization to turn a long discussion into a shorter record you can review.",
+    "PDF-Prefill": "Open a PDF form and fill its fields electronically so you can prepare a completed copy without printing it first.",
+    "PDF-Mapper": "",
+    "denver-direct": "",
+    "localtalk-fast": "",
+    "local-meeting-ai": "",
+    "local-pdf-form-sorter": "",
+    "ez-share": "Send a file directly to another device over a peer connection without first uploading it to a cloud storage folder.",
+    "Recipe-Blueprint": "Browse a cookbook library, discover recipes and open a dish to review what you need before you start cooking.",
+    "DreamWorld-Bedtime-Stories": "Create a bedtime story with a setting and characters of your choosing, then follow the adventure as it unfolds.",
+    "Auto-Business-Actions": "Start with a business idea and use DeepSeek to draft a plan. Review proposed actions and manage several ventures in one workspace.",
+    "GoogleCalendar4Mom": "Check upcoming plans in a shared calendar. Switch between agenda, week and month views to see a single day or the bigger picture.",
+    "CipherDrop": "Hide a message inside a carrier file and recover it in an offline steganography workspace that runs in your browser."
+  },
+  "Apps · Social & streaming": {
+    "multitwitch": "Watch several Twitch channels together in one browser window so you can follow different perspectives on the same event.",
+    "twitch-chat-recorder": "",
+    "Background-Reel": "",
+    "Offline-MP3-Player": "",
+    "Photo-Frame-App": "",
+    "Multi-Video-Viewer": "Arrange multiple videos on one screen. Move and resize each frame to compare recordings or follow several feeds at once.",
+    "debrid-link-test": "",
+    "Map-Rotation-OBS": "Generate a map rotation overlay for OBS so viewers can follow the schedule and see when the next change is due.",
+    "feed-desk": "",
+    "lumen-tv": "",
+    "worldwave-radio": "",
+    "patchwork-video-wall": "",
+    "ClearRoom": "Open a WebRTC voice room for up to ten participants and talk together directly through the browser.",
+    "haven-room": "",
+    "stillroom": "",
+    "local-multi-pip-viewer": "",
+    "mosaiccast-phone-remote": "",
+    "mosaiccast-tv-local": "Arrange multiple streams on a Chromebook and use the local viewing setup to bring the video wall to an Android TV.",
+    "ez-tab-share": "",
+    "android-tv-auto-launcher": "Configure an Android TV device to launch a chosen app automatically when it starts, reducing the steps needed to begin watching.",
+    "webrtc-sound-radar": "",
+    "signal-social": "Join a live event by QR code, set a social signal and discover mutual connections before starting a private chat."
+  },
+  "AI & computer vision": {
+    "DeepSeek-LLM": "",
+    "fire-watch": "Check a photo, video or live webcam feed for possible signs of fire and smoke in this computer vision demo.",
+    "gpt-custom": "",
+    "ar-vision": "",
+    "ar-stance-detection": "Try a pose detection model on camera input and see how it interprets changes in body position and stance.",
+    "Automatic-Image-Captions": "Supply an image and let a vision model describe its contents in words. Use the result as a starting point for a caption.",
+    "Facial-Mesh": "See how a facial tracking model maps points across your face and follows features as you move in front of the camera.",
+    "Multi-Hand-Gesture-Recognition": "Hold up several hands in view of the camera and watch the model identify gestures as your fingers change position.",
+    "AR-Emoji-Face-Swapper": "Put an emoji over your face in a live camera view and watch the overlay follow your movement.",
+    "AI-Visual-Creation-Studio": "Enter a prompt in a local Janus-Pro image studio, generate a picture and review the result in the preview area.",
+    "AI-Self-Reflection": "Watch an AI carry on both sides of a conversation as each reply becomes the starting point for the next response.",
+    "AI-Traffic-Counting-Station-M3U8-": "Feed an M3U8 traffic camera stream into a vehicle detector to estimate how many cars are visible on the road.",
+    "Vision-Sort": "",
+    "OCR-Doc-Recognition": "Extract text from document images and review ranked keywords to see which terms occur most prominently.",
+    "Segment-Anything": "Click an object in a photo to generate a selection mask. Try another point to isolate a different part of the image.",
+    "Segment-Video": "Inspect the regions a segmentation model selects in successive frames of a video as the scene changes.",
+    "Facial-Recognition-Biometric-Tool": "Group photos by detected faces to help sort a collection. Review suggested matches for mistakes before relying on them.",
+    "TS-Agentic": "Run an AI agent locally and experiment with how it handles a task across a sequence of steps.",
+    "local-ai-playground": "Try local AI models in the browser and compare ways of running inference with WebGPU, ONNX and WebAssembly.",
+    "omnigen": "",
+    "haven-chat": "",
+    "Gaze-Tracker": "Load recorded video and compare gaze tracking models. Review how estimates of where someone is looking change as the scene moves.",
+    "face-swap": "",
+    "nanodreamer-grid": "",
+    "face-sort-studio": "Organize a photo collection by faces. Review groups of similar appearances to find pictures of the same person.",
+    "AI-Coworker": "Assign tasks to AI coworkers, connect apps and review activity, files and pending approvals from a shared workspace.",
+    "Imagine-Images": "Describe a scene and generate images on your own device. Revise the prompt to explore different versions of the same idea.",
+    "Ember-Local-AI": "Chat with Ember by voice or text in Chrome. The companion runs its language model on your device and remembers earlier exchanges.",
+    "Fake-Lie-Detector": "Compare vocal patterns against a baseline in a microphone experiment. Changes in speech can have many causes and cannot establish honesty.",
+    "Vector-Drive-Simulator": "Run driving and object detection models in a simulated road environment and compare how they respond to traffic and obstacles.",
+    "Vector-Tracking-Models": "Import a video into VECTOR, analyze movement with tracking models and save the workspace locally for another session.",
+    "Image-Geolocator": "Provide a photo or screenshot and compare model estimates of where it was taken. Check the suggested locations on a map.",
+    "Verity-AI": "Build a local knowledge collection in Verity and use AI to explore the material you’ve gathered in the workspace."
+  },
+  "Voice & accessibility": {
+    "epub-to-audiobook": "Turn the text of an EPUB book into spoken narration so you can listen to the material instead of reading on screen.",
+    "TTS-Supertonic-WebGPU": "Type a passage and hear it read aloud with Supertonic speech synthesis accelerated by WebGPU in the browser.",
+    "whisper-webgpu": "Transcribe speech on your device with Whisper. The browser uses WebGPU to accelerate the conversion from audio to text.",
+    "ALS-Communicator": "Compose a message with an assistive communication interface designed for people who need an alternative to speaking.",
+    "Webgazer-Example": "Try webcam-based gaze estimation with WebGazer and compare the predicted screen position with where you are looking.",
+    "ClinicalTrials-Advanced-Search": "Explore a focused collection of clinical trial data related to bulbar symptoms and review individual studies.",
+    "Clinical-Trials-Gov-Advanced-Search": "Combine search terms and filters to narrow ClinicalTrials.gov records, then inspect the studies that match your criteria.",
+    "pALS-Global-Food-Resource": "Browse an ALS food resource organized by texture. Compare meal ideas and check individual entries for preparation details.",
+    "Deepseek-Supertonic-Communicator": "Compose messages with DeepSeek assistance and use Supertonic speech synthesis to read them aloud in an AAC interface.",
+    "Supertone-API-Test": "Test Supertone’s speech API with sample text and listen to the response before using it in a larger project.",
+    "Local-Voice-Studio": "Create a voice from a sample recording and use it to narrate typed text with speech generation running on your device.",
+    "Dad-Voice-Clone-example": "Create a reusable Pocket TTS voice from a recording and replay short passages to compare the generated speech with the sample.",
+    "supertonic3-voice-studio": "Provide a voice sample and synthesize new lines with Pocket TTS, running the model directly in your browser.",
+    "supertonic3gpt-clone": "Preview speech with a cloned voice in the browser and prepare a personalized Windows clipboard reader that speaks copied text.",
+    "A-Portable-Voice-Clone-Exe": "Try Pocket Voice Studio to create a voice from a sample, listen to new lines and export the generated audio.",
+    "IRL-Voice-Changer": "Use a microphone to try live voice conversion and hear how different voice settings change the sound of your speech.",
+    "LiveScribe-Exe": "Turn live microphone input into text on your device. The Windows application keeps a daily transcript for later review.",
+    "Tobi-Dynavox-Transcript-Monitor-AI-Link": "",
+    "Tobi-Dynavox-Spellchecker": "Proofread messages composed with a Tobii Dynavox device using a portable spelling assistant for Windows.",
+    "Tone-Mimic-Audio": "Load a recording and rebuild its sound from frequency components. Adjust the FFT resolution to compare sharp transients with fine pitch detail.",
+    "Resonance-Voice-Studio": "Generate spoken lines locally with Bark Small in Chrome and compare voice experiments by playing back the same passage.",
+    "MegaTTS-Voice-Cloning": "Convert live speech in Resonance Live, try voices from the library or import your own recording to create a custom voice."
+  },
+  "Music & audio": {
+    "Piano": "",
+    "Music-Gen": "Experiment with ACE music generation by describing the sound you want and listening to the resulting track.",
+    "AAA--Hins-Zammer-compilation": "Play a compilation of cinematic music, skip between tracks and turn on looping to keep the selection playing.",
+    "NanoMusic": "Explore real-time music generation with NanoMaestro. Enable browser audio after the model loads to hear the performance.",
+    "midi-music": "Build musical phrases with MIDI notes and listen to how their timing and pitch work together as a sequence.",
+    "AI-Note-Highway": "",
+    "white-noise-generator": "",
+    "aether-session": "",
+    "verse-karaoke": "Upload a song to a browser karaoke room, follow the lyrics and mix live vocals with the backing track.",
+    "MP3-Vocal-Remover": "Separate vocals from an MP3 to hear the backing track more clearly or prepare an instrumental for singing practice.",
+    "Audio-To-Sheetmusic": "Import a recording into Sonora and explore its musical parts. Inspect sheet music and arrange instruments on a spatial stage."
+  },
+  "Design & video": {
+    "Meme-Generator": "",
+    "Pixel-Art": "",
+    "Image-Liquifier": "",
+    "Text-Animator": "",
+    "Voronoi-Mosaic-Creator": "",
+    "DeepWater-Text-Mask": "",
+    "Photo-Glitcher": "",
+    "Neon-Sign-Emulator": "",
+    "Low-Poly-Triangulator": "",
+    "Video2ASCII": "",
+    "Animorph": "",
+    "image-with-tagline": "Pair a photo with a short tagline and preview how the words sit on the image before sharing your design.",
+    "webar-spatial-workspace": "",
+    "containercraft-studio": "",
+    "studio-cut": "",
+    "cutcraft-laser-designer": "",
+    "clipforge-local-studio": "Transcribe a long recording, review AI suggestions for promising clips and refine the selected moments on a short-form timeline.",
+    "shortform-studio": "Start a video project, import footage and use AI editing tools to turn longer material into short clips.",
+    "CNC-Pro": "Design a CNC project or import existing NC instructions and inspect a 3D preview of the finished workpiece.",
+    "Custom-3D-Model-Studio": "Create a digital human in ANIMA and inspect the model from different angles in a 3D viewport as you refine its appearance.",
+    "Worldcraft-3D-Designer": "Assemble a three-dimensional environment by arranging objects in a scene. Move around the world to check layout, scale and spacing.",
+    "Band-Lighting-Rig": "Design a virtual concert lighting rig and preview how different colors, beam angles and lighting cues change the stage.",
+    "Stopmotion-Studio": "Build an animation one frame at a time. Arrange a sequence of still images and play it back to fine-tune the timing of each movement.",
+    "VJ-Mixer": "Mix moving visuals for a live performance. Switch between sources and layer effects to change the image as the music develops.",
+    "BOB-3D-Studio": "Work on 3D models in a browser workstation built around BOB. Inspect the geometry in the viewport as you develop a scene.",
+    "MP4-Video-Subtitle-Generator": "Extract speech from an MP4, generate timed SRT subtitles and export a cut of the video with matching caption timing."
+  },
+  "Coding & development": {
+    "Regex-Selector": "",
+    "HTML-Editor": "Write HTML in one panel and see the result in the preview beside it. Try small layout changes without leaving the editor.",
+    "apk-builder": "",
+    "Util-Dashboard": "Keep useful JavaScript snippets together in a dashboard so you can find and reuse them in the browser console.",
+    "Deepseek-Unlimited-Coding": "Work through a programming task with DeepSeek, using follow-up prompts to extend or revise the generated code.",
+    "static-browser-game-generator": "",
+    "forge-coding-agent": "",
+    "web2apk": "Package a web app as an Android APK using a GitHub Pages interface and a GitHub Actions build.",
+    "html-sandbox": "",
+    "Game-Maker": "Describe a game idea, generate a playable browser project and refine its world, assets and rules in the game editor."
+  },
+  "Science & simulations": {
+    "blackhole-collision": "Set up two black holes on a collision course and change the starting conditions to see how their paths bend.",
+    "solar-system-sim": "Follow the planets around the Sun and compare the size and timing of their orbits in a moving solar system model.",
+    "solar-lunar-tidal-impact": "",
+    "Galaxy-Collision": "",
+    "Solar-System-Asteroid-Viewer": "",
+    "Conways-Game-of-Life": "",
+    "Light-Ray-Tracer": "",
+    "Tornado-Visualizer-3D": "",
+    "Chaotic-Weather-Patterns": "",
+    "Ecosim-Interactive": "",
+    "Infinite-Sandbox": "Raise and lower terrain in a virtual sandbox and watch how the topographic patterns change around hills and valleys.",
+    "Brain-Scans": "Explore brain scan images in a research viewer and examine experimental local model output. The results are unsuitable for diagnosis.",
+    "Circuit-Playground": "Connect components on a virtual workbench and experiment with how changing the wiring affects an electrical circuit.",
+    "Virtual-Wind-Tunnel": "Place a model in a simulated wind tunnel and study how the air moves around its shape as you change the test conditions.",
+    "Aerolab-Wind-Tunnel": "Draw a shape in a two-dimensional wind tunnel and watch the simulated airflow form a wake as it moves past the obstacle.",
+    "Lux-Light-Explorer": "Walk through a 3D exploration of light and the spectrum. Move closer to individual displays to examine effects beyond ordinary vision.",
+    "Object-Cross-Sections-3D-V8-engine": "Inspect a cutaway V8 engine in three dimensions and see how the pistons and crankshaft fit together inside the block."
+  },
+  "Virtual tours & worlds": {
+    "Sonic-Space-Exploration": "Choose a star system in a procedural universe, approach a planet and switch from orbit to descent or explore in free flight.",
+    "Digital-Wonders-Museum": "Walk through a virtual museum of digital exhibits. Move between displays to experience the artwork from different angles and distances.",
+    "Taxi-Ride": "Watch the city pass from the back seat of a taxi. Settle in for a continuous ride through traffic, intersections and changing weather.",
+    "Car-Show": "Tour an automotive showcase with 40 cars. Pause the moving camera to study a model’s shape, then resume the presentation.",
+    "entropy-world": "Visit a street, stadium or furnished room in abandoned Alder City. Move between day zero and year 5,000 to see decay unfold or reverse.",
+    "Ocean-Without-End": "Dive from shallow coastal water into deep trenches. Explore reefs, wrecks and underwater canyons while looking for marine life.",
+    "Red-Rocks-Amphitheater": "Explore a 3D interpretation of Colorado’s Red Rocks Amphitheatre, from the approach paths to the stage and tiered seating.",
+    "Twin-Towers-2000": "Tour a reconstruction of the World Trade Center complex around the year 2000 and explore how the towers related to the surrounding blocks.",
+    "White-House-And-National-Mall": "Explore a virtual Washington, D.C. Walk between the White House grounds and National Mall landmarks to see their relative scale.",
+    "Infinite-Exhibition": "Wander through a virtual exhibition that keeps unfolding as you move from gallery to gallery and discover new displays."
+  },
+  "Art & visualizers": {
+    "Water-Drops": "",
+    "Blob-Art": "",
+    "Flow-Field-Visualizer": "",
+    "Interactive-Kaleidoscope": "",
+    "String-Art-Simulator": "",
+    "Matrix-Glitch-Cascade": "",
+    "3D-Audio-Visualizer": "",
+    "Maze-Generator": "",
+    "Nebula-Visualizer": "",
+    "Warp-Drive-Simulator": "",
+    "Flickering-Flame": "Watch a single animated flame change shape and brightness in a small Three.js study of fire and motion.",
+    "Snowflakes": "Follow layers of falling snowflakes as they drift across a 3D scene, creating a sense of depth through motion.",
+    "Simple-Running-Man": "",
+    "Electric-Pig-Visualizer": "",
+    "lumen": "Enter an Unsplash access key, search by theme and browse an immersive display of photographs for visual inspiration.",
+    "Prism-Visualizer": "Play music and watch flowing patterns react to the sound, turning changes in rhythm and intensity into motion and color.",
+    "Liquid-Metal-Show": "Watch a reflective liquid surface stretch and reform as highlights travel across it in a moving study of metallic materials.",
+    "MURMURATION": "Follow a flock as it folds, stretches and changes direction. Watch small movements by individual birds grow into patterns across the sky.",
+    "City-That-Builds-Itself": "Watch an urban landscape take shape over time as streets and buildings fill the scene and change the skyline.",
+    "Aurelia-Jelly": "Observe the pulsing bells and drifting tentacles of moon jellyfish in a quiet underwater animation."
+  },
+  "Data & guides": {
+    "warzone-specialist-combo": "",
+    "sports-stats": "Look up a team, athlete or venue to check basic sports information without working through an entire league schedule.",
+    "world-countries": "",
+    "worldwide-brewery-directory": "Browse breweries around the world and look up places to explore when planning a trip or researching a region.",
+    "historical-earthquake-data": "",
+    "Wildlife-Migration-Tracker": "",
+    "Recipe-Search": "",
+    "Free-Games": "",
+    "Colorado-Weather-Hub": "",
+    "Book-Information": "",
+    "Crypto-Top-100": "Compare the 100 largest cryptocurrencies by market capitalization and look up individual assets in the rankings.",
+    "SpaceX-Data-Dashboard": "",
+    "MTG-Card-Index": "",
+    "Meteorite-Landings": "",
+    "wz-musuem-ee": "Follow the Verdansk museum Easter egg steps for Warzone and keep the guide open for reference during a match.",
+    "WZ-EE-Guides": "Browse 30 Warzone Easter egg guides and check the next clue or objective while working through a challenge.",
+    "chronoline": "Browse historical journeys, search for events and save subjects to revisit as you follow a timeline through different eras.",
+    "bitcoin-risk-sentinel": "Explore experimental Bitcoin forecasts across time horizons and compare model ranges with historical performance.",
+    "History-of-War": "Explore an illustrated history of warfare and weapons through chapters you can read or listen to as narration.",
+    "World-Pulse": "Explore world and market activity in PULSE. Open an observation and compare it with historical data in the dashboard.",
+    "Earth-In-Ink": "Read Earth’s history as a sequence of animated chapters. Pause the ambient motion to study an illustration or switch on reduced motion."
+  }
+};
+const $ = selector => document.querySelector(selector);
+const groups = Object.keys(catalog);
+const lookup = new Map(groups.flatMap(group => Object.entries(catalog[group]).map(([name,copy]) => [name.toLowerCase(),{group,copy}])));
+const clean = s => s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function entry(repo){
+  const name = repo.name;
+  const known = lookup.get(name.toLowerCase());
+  const group = known?.group || (/\b(game|racing|adventure)\b/.test(clean(name+' '+repo.description)) ? 'Games · New releases' : 'More projects');
+  const title = new Map(Object.entries({'AAA--Hins-Zammer-compilation':'Cinematic Music Compilation','MegaTTS-Voice-Cloning':'Resonance Live · MegaTTS Voice Cloning','007-Conversion-Attempt':'007 Facility Explorer','Tobi-Dynavox-Spellchecker':'Tobii Dynavox Spellchecker','wz-musuem-ee':'Warzone Museum Easter Egg'})).get(name) || name.replace(/[-_]+/g,' ').trim().replace(/\b[a-z]/g,c=>c.toUpperCase());
+  const copy = known?.copy || repo.description || 'Open '+title+' to explore this newly published project.';
+  return {name,title,group,copy,search:clean([name,group,copy,repo.description,...(repo.topics||[])].join(' '))};
+}
+function el(tag,label){
+  const node=document.createElement(tag);
+  if(label!==undefined) node.textContent=label;
+  return node;
+}
+const select=$('select'), query=$('#query'), results=$('#results'), statusLine=$('#status');
+let projects=[],active='All';
+const category=g=>g.startsWith('Games')?'Games':/^(Apps|Coding|Design|Music|AI|Voice)/.test(g)?'Apps':'Explore';
+const buttons=['All','Games','Apps','Explore'].map(label=>{
+  const button=el('button',label);
+  button.onclick=()=>{active=label;select.value='';render()};
+  $('.filters').append(button);
+  return button;
+});
+function render(){
+  const terms=clean(query.value).split(' ');
+  const matches=projects.filter(p=>terms.every(t=>p.search.includes(t)));
+  const byGroup=new Map(groups.map(g=>[g,[]]));
+  for(const p of matches){
+    if(!byGroup.has(p.group)) byGroup.set(p.group,[]);
+    byGroup.get(p.group).push(p);
+  }
+  const selected=select.value;
+  select.replaceChildren(new Option('All categories',''));
+  for(const [group,list] of byGroup){
+    if((list.length||group===selected)&&(active==='All'||category(group)===active))select.add(new Option(group+' ('+list.length+')',group));
+  }
+  select.value=selected;
+  for(const [i,label] of ['All','Games','Apps','Explore'].entries()){
+    buttons[i].setAttribute('aria-pressed',label===active);
+    buttons[i].textContent=label+' '+matches.filter(p=>label==='All'||category(p.group)===label).length;
+  }
+  results.replaceChildren();
+  let total=0;
+  for(const [group,list] of byGroup){
+    if(!list.length||(selected?group!==selected:active!=='All'&&active!==category(group)))continue;
+    total+=list.length;
+    const section=el('section'), heading=el('div'), h=el('h2',group), top=el('a','Top ↑'),grid=el('div');
+    section.style.setProperty('--accent',({Games:'#5a50c5',Apps:'#087860',Explore:'#12669b'})[category(group)]);
+    h.append(el('small',list.length));
+    top.href='#top';
+    heading.append(h,top);
+    grid.className='grid';
+    for(const item of list){
+      const card=el('article'),link=el('a',item.title),title=el('h3');
+      link.href='https://tbenitz.github.io/'+encodeURIComponent(item.name)+'/';
+      link.target='_blank';
+      link.rel='noopener';
+      title.append(link);
+      card.append(title,el('p',item.copy));
+      grid.append(card);
+    }
+    section.append(heading,grid);
+    results.append(section);
+  }
+  statusLine.textContent=projects.length===0?'No published projects found.':total?total+' of '+projects.length+' published projects':'No matching projects. Try another search or category.';
+  if(total<projects.length||query.value||selected||active!=='All'){
+    const reset=el('button','Clear filters');
+    reset.onclick=()=>{query.value='';active='All';select.value='';render();query.focus()};
+    statusLine.append('  ',reset);
+  }
+}
+query.oninput=()=>{if(projects.length)render()};
+select.onchange=render;
+async function load(){
+  $('nav').style.display='none';
+  statusLine.textContent='Loading published projects…';
+  const all=new Map();
+  try{
+    let url='https://api.github.com/users/tbenitz/repos?per_page=100';
+    while(url){
+      const response=await fetch(url,{signal:AbortSignal.timeout(18000)});
+      if(!response.ok)throw Error(response.status);
+      for(const repo of await response.json()){
+        if(repo.has_pages&&!repo.private&&!repo.archived&&!repo.fork&&!['active-repos','tbenitz.github.io'].includes(repo.name.toLowerCase()))all.set(repo.name,entry(repo));
+      }
+      url=response.headers.get('Link')?.match(/<([^>]+)>;\s*rel="next"/)?.[1];
+    }
+    projects=[...all.values()].sort((a,b)=>a.title.localeCompare(b.title,'en',{numeric:true}));
+    $('nav').hidden=false;
+    $('nav').style.display='';
+    render();
+  }catch(error){
+    statusLine.textContent='GitHub couldn’t load the project list. ';
+    const retry=el('button','Try again');
+    retry.onclick=load;
+    statusLine.append(retry);
+  }
+}
+load();
+</script>
 </html>
